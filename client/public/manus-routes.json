@@ -1,0 +1,12 @@
+{
+  "routes": [
+    { "path": "/", "title": "Dashboard" },
+    { "path": "/groups", "title": "My Groups" },
+    { "path": "/group/:id", "title": "Group Details" },
+    { "path": "/join/:code", "title": "Join Group" },
+    { "path": "/add-expense", "title": "Add Expense" },
+    { "path": "/history", "title": "Expense History" },
+    { "path": "/settlements", "title": "Settlements" },
+    { "path": "/profile", "title": "Profile & Settings" }
+  ]
+}
