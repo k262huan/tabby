@@ -1,0 +1,1251 @@
+# Tabby — Development Task List
+
+**Reference Document:** PRD.md  
+**Project:** Tabby  
+**Development Approach:** Extend the existing codebase  
+**Budget:** $0 initial additional cash expenditure  
+**Priority:** Functional MVP before advanced features
+
+---
+
+# 1. Development Instructions
+
+This project already contains an existing codebase developed by a team member. The objective is to continue developing the existing application according to PRD.md rather than rebuilding Tabby from scratch.
+
+Before making any changes:
+
+- Review the entire existing codebase.
+- Understand the current application architecture.
+- Identify existing functionality and interface components.
+- Compare the existing implementation against PRD.md.
+- Preserve working features, layouts, and components wherever possible.
+- Reuse existing code before creating new components.
+- Avoid unnecessary changes to the existing technology stack.
+- Do not delete existing functionality without justification.
+- Do not overwrite existing database records.
+- Do not introduce paid services without approval.
+- Complete and test each development stage before proceeding.
+- Update this task list as development progresses.
+
+If an existing implementation conflicts with the PRD, document the conflict and determine the least disruptive way to resolve it.
+
+## Task Status Legend
+
+- [ ] Not started or not yet verified
+- [x] Completed and tested
+
+Additional status labels:
+
+- IN PROGRESS
+- PARTIALLY IMPLEMENTED
+- BLOCKED
+- NEEDS REVIEW
+
+A task should only be marked as completed after its functionality has been verified.
+
+---
+
+# Phase 0 — Existing Codebase Review
+
+**Priority: Critical**
+
+Complete this phase before implementing new features.
+
+## 0.1 Repository Setup
+
+- [ ] Access the existing Tabby GitHub repository.
+- [ ] Clone or import the existing repository into the development environment.
+- [ ] Identify the current development branch.
+- [ ] Preserve the original codebase through a backup branch or commit.
+- [ ] Create a separate development branch for new implementation.
+- [ ] Review the existing README and documentation.
+- [ ] Review existing commit history.
+- [ ] Install required dependencies.
+- [ ] Identify required environment variables.
+- [ ] Confirm that private credentials are not exposed.
+- [ ] Successfully run the existing application locally or in the development environment.
+
+## 0.2 Codebase Audit
+
+- [ ] Identify the existing frontend framework.
+- [ ] Identify the existing backend framework.
+- [ ] Identify the existing database and authentication services.
+- [ ] Review the folder structure.
+- [ ] Review existing pages and routes.
+- [ ] Review reusable UI components.
+- [ ] Review existing styling and design system.
+- [ ] Review database schemas.
+- [ ] Review existing API endpoints.
+- [ ] Review financial calculation logic.
+- [ ] Identify hardcoded or placeholder data.
+- [ ] Identify incomplete features.
+- [ ] Identify existing bugs.
+- [ ] Identify potential security vulnerabilities.
+- [ ] Identify unnecessary dependencies or duplicate components.
+
+## 0.3 PRD Gap Analysis
+
+Compare the existing application against every functional requirement in PRD.md.
+
+Create a file named AUDIT.md containing the following information for each requirement:
+
+| Requirement | Existing Implementation | Status | Required Changes |
+|---|---|---|---|
+| Authentication | To be reviewed | Unknown | To be determined |
+| Home dashboard | To be reviewed | Unknown | To be determined |
+| Group management | To be reviewed | Unknown | To be determined |
+| Group invitations | To be reviewed | Unknown | To be determined |
+| Expense entry | To be reviewed | Unknown | To be determined |
+| Custom expense splitting | To be reviewed | Unknown | To be determined |
+| Automatic balances | To be reviewed | Unknown | To be determined |
+| Simplified settlements | To be reviewed | Unknown | To be determined |
+| Person-based balances | To be reviewed | Unknown | To be determined |
+| Cross-group settlements | To be reviewed | Unknown | To be determined |
+| Payment confirmation | To be reviewed | Unknown | To be determined |
+| Settlement tracking | To be reviewed | Unknown | To be determined |
+| Expense history | To be reviewed | Unknown | To be determined |
+| Notifications | To be reviewed | Unknown | To be determined |
+| User profile | To be reviewed | Unknown | To be determined |
+| Responsive design | To be reviewed | Unknown | To be determined |
+
+Classify each feature as:
+
+- Fully implemented and working
+- Implemented but requires improvements
+- Partially implemented
+- Missing
+- Implemented but not aligned with the PRD
+
+## 0.4 Development Planning
+
+- [ ] Identify which existing components can be reused.
+- [ ] Identify which existing features require modifications.
+- [ ] Identify missing features that must be developed.
+- [ ] Identify required database migrations.
+- [ ] Identify dependencies between development tasks.
+- [ ] Identify potential conflicts with existing functionality.
+- [ ] Update TASKLIST.md based on the audit.
+- [ ] Mark verified existing functionality as completed.
+- [ ] Document proposed architectural changes.
+- [ ] Confirm the implementation plan before major changes.
+
+### Phase 0 Completion Criteria
+
+- The existing application runs successfully.
+- Existing functionality has been documented.
+- The original codebase has been preserved.
+- All PRD requirements have been evaluated.
+- Missing and incomplete functionality has been identified.
+- No unnecessary redevelopment has occurred.
+
+---
+
+# Phase 1 — Application Foundation and Database
+
+**Priority: Critical**
+
+**PRD Reference:** Sections 10 and 11
+
+## 1.1 Application Architecture
+
+- [ ] Preserve the existing technology stack where feasible.
+- [ ] Resolve critical existing application errors.
+- [ ] Organize application routes and page structure.
+- [ ] Identify and reuse shared components.
+- [ ] Configure environment variables.
+- [ ] Establish consistent error handling.
+- [ ] Establish loading and empty states.
+- [ ] Ensure the application supports responsive layouts.
+
+## 1.2 Database Setup
+
+Review the existing database before creating new tables.
+
+Ensure that the database supports the following entities:
+
+- [ ] Profiles
+- [ ] Groups
+- [ ] Group Members
+- [ ] Group Invitations
+- [ ] Expenses
+- [ ] Expense Splits
+- [ ] Settlement Batches
+- [ ] Settlement Allocations
+- [ ] Settlement Status History
+- [ ] Notifications
+
+Future entities:
+
+- [ ] Purchases — deferred until monetization development
+
+## 1.3 Database Migration
+
+- [ ] Review existing database records.
+- [ ] Back up existing data before schema changes.
+- [ ] Identify existing tables that can be extended.
+- [ ] Avoid creating duplicate tables for existing functionality.
+- [ ] Create migration scripts for required schema changes.
+- [ ] Establish foreign key relationships.
+- [ ] Add appropriate database constraints.
+- [ ] Add unique constraints to prevent duplicate records.
+- [ ] Add indexes for frequently accessed records.
+- [ ] Test migrations in a development environment.
+- [ ] Confirm existing data remains accessible after migration.
+
+## 1.4 Database Security
+
+- [ ] Configure secure database access.
+- [ ] Enable Supabase Row Level Security if Supabase is used.
+- [ ] Restrict profile modifications to authorized users.
+- [ ] Restrict group data access to group members.
+- [ ] Restrict expense modifications according to permissions.
+- [ ] Restrict settlement confirmation to intended recipients.
+- [ ] Restrict notification access to intended users.
+- [ ] Prevent unauthorized access to unrelated expense groups.
+- [ ] Ensure private service credentials remain server-side.
+
+### Phase 1 Completion Criteria
+
+- The application connects successfully to its database.
+- Existing records remain intact.
+- Required database entities are available.
+- Unauthorized users cannot access private financial records.
+
+---
+
+# Phase 2 — Authentication and User Profiles
+
+**Priority: Must Have**
+
+**PRD Reference:** FR-01
+
+## 2.1 Authentication
+
+- [ ] Review existing authentication functionality.
+- [ ] Implement or complete user registration.
+- [ ] Implement or complete user login.
+- [ ] Implement logout.
+- [ ] Implement password reset.
+- [ ] Implement session persistence.
+- [ ] Implement protected application routes.
+- [ ] Display appropriate authentication errors.
+- [ ] Redirect authenticated users to the dashboard.
+
+## 2.2 User Profiles
+
+- [ ] Create or complete user profile records.
+- [ ] Allow users to edit their display name.
+- [ ] Allow users to upload a profile picture.
+- [ ] Allow users to select a preferred currency.
+- [ ] Display account information.
+- [ ] Implement profile settings.
+- [ ] Implement account deletion request functionality.
+
+## 2.3 Authentication Testing
+
+- [ ] Test registration using two separate accounts.
+- [ ] Test valid and invalid login credentials.
+- [ ] Test logout and session restoration.
+- [ ] Test password reset.
+- [ ] Test unauthorized route access.
+- [ ] Confirm user data persists across sessions.
+
+### Phase 2 Completion Criteria
+
+At least two independent users can register, log in, manage their profiles, and access their own data.
+
+---
+
+# Phase 3 — User Interface and Navigation
+
+**Priority: Must Have**
+
+**PRD Reference:** Sections 6 and 7
+
+## 3.1 Existing Design Review
+
+- [ ] Review the existing visual identity.
+- [ ] Review existing colours and typography.
+- [ ] Review existing icons and illustrations.
+- [ ] Preserve working interface components.
+- [ ] Identify inconsistencies with the PRD.
+- [ ] Establish a consistent design system without unnecessary redesign.
+
+## 3.2 Navigation
+
+Implement or update the following navigation items:
+
+- [ ] Home
+- [ ] Groups
+- [ ] Add Expense
+- [ ] Balances
+- [ ] Profile
+
+Additional navigation:
+
+- [ ] Activity and notifications
+- [ ] Payment history
+- [ ] Group settings
+- [ ] Premium upgrades
+
+## 3.3 Responsive Layout
+
+- [ ] Implement mobile bottom navigation.
+- [ ] Implement desktop sidebar or equivalent navigation.
+- [ ] Ensure Add Expense is prominently accessible.
+- [ ] Ensure forms fit mobile screens.
+- [ ] Ensure buttons are touch-friendly.
+- [ ] Ensure financial amounts are clearly labelled.
+- [ ] Ensure colours have sufficient contrast.
+- [ ] Implement consistent loading states.
+- [ ] Implement consistent error states.
+- [ ] Implement useful empty states.
+
+### Phase 3 Completion Criteria
+
+Users can navigate between all core application sections on desktop and mobile without broken layouts or routes.
+
+---
+
+# Phase 4 — Expense Group Management
+
+**Priority: Must Have**
+
+**PRD Reference:** FR-03 and FR-04
+
+## 4.1 Group Creation
+
+- [ ] Review existing group creation functionality.
+- [ ] Allow users to create expense groups.
+- [ ] Support group names.
+- [ ] Support group descriptions.
+- [ ] Support group icons.
+- [ ] Support group types.
+- [ ] Support temporary groups.
+- [ ] Support ongoing groups.
+- [ ] Support default group currencies.
+- [ ] Automatically assign the creator as a group administrator.
+
+## 4.2 Groups Page
+
+- [ ] Display groups the user belongs to.
+- [ ] Display group names and icons.
+- [ ] Display member counts.
+- [ ] Display individual group balances.
+- [ ] Provide access to group details.
+- [ ] Provide a Create Group button.
+
+## 4.3 Group Details
+
+- [ ] Display group information.
+- [ ] Display group members.
+- [ ] Display total group spending.
+- [ ] Display outstanding balances.
+- [ ] Display expense history.
+- [ ] Display pending repayments.
+- [ ] Provide an Add Expense button.
+- [ ] Provide a Settle Up button.
+- [ ] Provide an Invite Members button.
+- [ ] Provide access to group settings.
+
+## 4.4 Group Invitations
+
+- [ ] Generate shareable invitation links.
+- [ ] Generate unique invitation codes.
+- [ ] Allow users to accept invitations.
+- [ ] Redirect unauthenticated invitees to registration or login.
+- [ ] Return invitees to the intended group after authentication.
+- [ ] Prevent duplicate group memberships.
+- [ ] Support invitation expiration.
+- [ ] Support invitation revocation.
+- [ ] Ensure only authorized users can join private groups.
+
+## 4.5 Group Management
+
+- [ ] Allow authorized users to edit group information.
+- [ ] Implement administrator and member permissions.
+- [ ] Allow administrators to manage invitations.
+- [ ] Prevent member removal from invalidating financial records.
+- [ ] Implement group archiving.
+- [ ] Display warnings when archiving groups with outstanding balances.
+- [ ] Preserve archived group histories.
+
+### Phase 4 Completion Criteria
+
+Two or more independent users can create, join, and interact with the same expense group.
+
+The same users can belong to multiple shared groups simultaneously.
+
+---
+
+# Phase 5 — Expense Entry and Custom Splitting
+
+**Priority: Must Have**
+
+**PRD Reference:** FR-05, FR-06 and FR-13
+
+## 5.1 Expense Entry Interface
+
+- [ ] Review the existing expense entry form.
+- [ ] Implement amount input.
+- [ ] Implement expense description input.
+- [ ] Implement group selection.
+- [ ] Implement payer selection.
+- [ ] Implement participant selection.
+- [ ] Implement splitting method selection.
+- [ ] Implement currency display.
+- [ ] Implement date selection.
+- [ ] Implement optional notes.
+- [ ] Implement individual contribution previews.
+- [ ] Implement Save Expense functionality.
+
+## 5.2 Default Expense Settings
+
+- [ ] Default payer to the current user.
+- [ ] Default participants to all group members.
+- [ ] Default splitting method to equal split.
+- [ ] Default currency to the group's currency.
+- [ ] Default date to the current date.
+- [ ] Allow users to modify default selections.
+
+## 5.3 Equal Splitting
+
+- [ ] Divide expenses equally among selected participants.
+- [ ] Handle decimal rounding correctly.
+- [ ] Ensure all individual shares equal the expense total.
+
+## 5.4 Exact Amount Splitting
+
+- [ ] Allow users to enter individual contribution amounts.
+- [ ] Display remaining unallocated amounts.
+- [ ] Validate that individual amounts equal the expense total.
+- [ ] Prevent saving invalid splits.
+
+## 5.5 Percentage Splitting
+
+- [ ] Allow users to assign individual percentages.
+- [ ] Display remaining unallocated percentages.
+- [ ] Validate that percentages equal 100%.
+- [ ] Convert percentages into monetary amounts.
+- [ ] Handle monetary rounding correctly.
+
+## 5.6 Participant Selection
+
+- [ ] Allow users to select specific group members.
+- [ ] Allow users to exclude non-participating members.
+- [ ] Allow the payer to be excluded from the expense split.
+- [ ] Prevent excluded participants from being charged.
+- [ ] Require at least one participant.
+
+## 5.7 Expense Management
+
+- [ ] Save expenses to persistent database storage.
+- [ ] Save individual expense split records.
+- [ ] Allow authorized users to edit expenses.
+- [ ] Allow authorized users to delete expenses.
+- [ ] Recalculate affected balances after modifications.
+- [ ] Preserve relevant modification history.
+- [ ] Prevent duplicate expense submissions.
+- [ ] Validate expense inputs on the server.
+
+## 5.8 Expense History
+
+- [ ] Display chronological group expenses.
+- [ ] Display expense descriptions.
+- [ ] Display amounts and currencies.
+- [ ] Display payer information.
+- [ ] Display expense dates.
+- [ ] Display individual contributions.
+- [ ] Implement expense detail pages.
+- [ ] Display expense creators and modification information.
+
+### Phase 5 Completion Criteria
+
+Users can record, edit, delete, and review shared expenses using all three splitting methods.
+
+All expense records persist in the database and individual contributions are calculated accurately.
+
+---
+
+# Phase 6 — Automatic Balance Calculations
+
+**Priority: Critical**
+
+**PRD Reference:** FR-07 and FR-08
+
+## 6.1 Financial Calculation Engine
+
+- [ ] Review existing balance calculation logic.
+- [ ] Identify incorrect or incomplete calculations.
+- [ ] Establish a consistent monetary representation.
+- [ ] Store monetary values using integer minor units or fixed-precision decimals.
+- [ ] Calculate total expenses paid by each member.
+- [ ] Calculate total assigned expense shares.
+- [ ] Calculate confirmed repayments sent.
+- [ ] Calculate confirmed repayments received.
+- [ ] Calculate individual net balances.
+
+Use the following formula:
+
+Net Balance = Expenses Paid − Assigned Shares + Confirmed Repayments Sent − Confirmed Repayments Received
+
+- [ ] Ensure positive balances represent money receivable.
+- [ ] Ensure negative balances represent money owed.
+- [ ] Ensure zero balances represent settled accounts.
+- [ ] Ensure all member balances within a group sum to zero.
+- [ ] Exclude pending repayments from confirmed balance calculations.
+- [ ] Recalculate balances after expense modifications.
+- [ ] Validate calculations on the server.
+
+## 6.2 Simplified Group Settlements
+
+- [ ] Identify group members with outstanding debts.
+- [ ] Identify group members who are owed money.
+- [ ] Generate valid suggested repayments.
+- [ ] Reduce unnecessary repayment transactions.
+- [ ] Preserve every member's net financial balance.
+- [ ] Use a deterministic settlement algorithm.
+- [ ] Display suggested repayment recipients and amounts.
+- [ ] Ensure pending repayment allocations remain identifiable.
+- [ ] Prevent recalculation from making pending obligations available for duplicate payment.
+
+## 6.3 Currency Handling
+
+- [ ] Associate every financial record with a currency.
+- [ ] Use one currency per group during the initial MVP.
+- [ ] Prevent unsupported cross-currency expenses.
+- [ ] Display different currency totals separately.
+- [ ] Prevent invalid currency aggregation.
+
+## 6.4 Balance Calculation Tests
+
+- [ ] Test equal splits.
+- [ ] Test unequal splits.
+- [ ] Test percentage splits.
+- [ ] Test excluded participants.
+- [ ] Test payers excluded from splits.
+- [ ] Test multiple expenses.
+- [ ] Test multiple payers.
+- [ ] Test expense modifications.
+- [ ] Test expense deletion.
+- [ ] Test decimal rounding.
+- [ ] Test zero-balance groups.
+- [ ] Test groups containing multiple debtors and creditors.
+
+### Phase 6 Completion Criteria
+
+All financial calculation tests pass, group balances remain accurate, and suggested repayments preserve each member's net financial position.
+
+---
+
+# Phase 7 — Home Dashboard and Person-Based Balances
+
+**Priority: Must Have**
+
+**PRD Reference:** FR-02 and FR-09
+
+## 7.1 Home Dashboard
+
+- [ ] Review the existing dashboard.
+- [ ] Replace hardcoded financial data with actual database calculations.
+- [ ] Display total money owed.
+- [ ] Display total money receivable.
+- [ ] Display overall net balances by currency.
+- [ ] Display active expense groups.
+- [ ] Display outstanding balances by person.
+- [ ] Display recent activity.
+- [ ] Display pending payment confirmations.
+- [ ] Provide quick expense-entry functionality.
+- [ ] Provide quick group creation functionality.
+
+## 7.2 Balances Page
+
+- [ ] Create or update the Balances page.
+- [ ] Implement a By Person view.
+- [ ] Implement a By Group view.
+- [ ] Display amounts owed and amounts receivable.
+- [ ] Display outstanding balances.
+- [ ] Display pending repayments.
+- [ ] Display confirmed repayment history.
+
+## 7.3 Person-Based Aggregation
+
+- [ ] Identify individuals using unique user IDs.
+- [ ] Retrieve valid settlement obligations across authorized shared groups.
+- [ ] Consolidate obligations involving the same individual.
+- [ ] Group obligations by currency.
+- [ ] Display the number of associated expense groups.
+- [ ] Display total amounts owed to each individual.
+- [ ] Display total amounts receivable from each individual.
+- [ ] Display reciprocal obligations separately.
+- [ ] Prevent double counting.
+- [ ] Exclude unrelated group information.
+
+## 7.4 Individual Balance Page
+
+- [ ] Display the selected person's name and profile picture.
+- [ ] Display total outstanding amounts.
+- [ ] Display associated shared expense groups.
+- [ ] Display individual group obligations.
+- [ ] Display pending repayments.
+- [ ] Display previous confirmed repayments.
+- [ ] Provide a Settle Up button.
+- [ ] Provide access to selectable group obligations.
+
+### Phase 7 Completion Criteria
+
+If a user owes the same individual $50 in one group and $50 in another group, the application correctly displays a combined outstanding amount of $100, with a breakdown of both groups.
+
+---
+
+# Phase 8 — Cross-Group Settlement Functionality
+
+**Priority: Critical — Key Product Feature**
+
+**PRD Reference:** FR-10
+
+## 8.1 Settlement Selection Interface
+
+- [ ] Allow users to select an individual they owe money to.
+- [ ] Display outstanding obligations associated with that individual.
+- [ ] Display the original expense group for each obligation.
+- [ ] Display outstanding amounts.
+- [ ] Display pending repayment amounts.
+- [ ] Display amounts currently available for repayment.
+- [ ] Add selection checkboxes for individual group obligations.
+- [ ] Add Select All functionality.
+- [ ] Allow users to deselect individual obligations.
+- [ ] Automatically calculate the combined repayment amount.
+
+## 8.2 Partial Repayments
+
+- [ ] Allow users to specify partial repayment amounts.
+- [ ] Allow users to allocate amounts across selected groups.
+- [ ] Display remaining outstanding balances.
+- [ ] Prevent allocations exceeding eligible outstanding obligations.
+- [ ] Prevent negative repayment amounts.
+- [ ] Validate that allocations equal the combined repayment total.
+
+## 8.3 Settlement Batch Creation
+
+- [ ] Implement the Settlement Batches entity.
+- [ ] Implement the Settlement Allocations entity.
+- [ ] Associate each repayment with one sender.
+- [ ] Associate each repayment with one recipient.
+- [ ] Associate each allocation with its original expense group.
+- [ ] Support single-group repayments using the same settlement batch structure.
+- [ ] Support multiple-group repayments.
+- [ ] Validate that all allocations use the same currency.
+- [ ] Validate that all allocations involve the same sender and recipient.
+- [ ] Prevent duplicate settlement submissions.
+
+## 8.4 Combined Settlement Interface
+
+- [ ] Display sender information.
+- [ ] Display recipient information.
+- [ ] Display selected expense groups.
+- [ ] Display individual repayment allocations.
+- [ ] Display the combined repayment amount.
+- [ ] Display the repayment currency.
+- [ ] Allow users to select an external payment method.
+- [ ] Allow users to enter optional notes.
+- [ ] Explain that payment occurs outside Tabby.
+- [ ] Explain that recipient confirmation is required.
+- [ ] Implement the Mark as Sent button.
+
+## 8.5 Pending Allocation Management
+
+- [ ] Reserve selected allocations when a repayment is submitted.
+- [ ] Prevent reserved amounts from being selected again.
+- [ ] Keep confirmed outstanding balances unchanged.
+- [ ] Display reserved amounts as pending confirmation.
+- [ ] Handle expense changes while repayments are pending.
+- [ ] Detect conflicts between pending allocations and recalculated balances.
+- [ ] Release reservations when repayments are rejected or cancelled.
+
+### Required Test Scenario
+
+Create two users:
+
+- Robbie
+- Vicky
+
+Create two groups:
+
+- Japan Trip
+- University Friends
+
+Create expenses resulting in:
+
+- Robbie owes Vicky $50 in Japan Trip.
+- Robbie owes Vicky $50 in University Friends.
+
+Expected result:
+
+- Robbie can view a combined $100 outstanding balance.
+- Robbie can select both group obligations.
+- Robbie can create one $100 repayment record.
+- The repayment contains two separate $50 allocations.
+- Both allocations are marked as pending.
+- Neither group's confirmed balance is reduced until Vicky confirms receipt.
+
+### Phase 8 Completion Criteria
+
+Users can consolidate multiple same-currency obligations owed to the same individual into one full or partial repayment record without losing individual group histories.
+
+---
+
+# Phase 9 — Two-Way Payment Confirmation
+
+**Priority: Critical — Key Product Feature**
+
+**PRD Reference:** FR-11 and FR-12
+
+## 9.1 Sender Workflow
+
+- [ ] Allow senders to mark repayments as sent.
+- [ ] Create a pending settlement batch.
+- [ ] Store associated repayment allocations.
+- [ ] Store payment method and optional notes.
+- [ ] Store submission timestamps.
+- [ ] Display pending confirmation status.
+- [ ] Notify the intended recipient.
+- [ ] Prevent senders from confirming their own outgoing repayments.
+
+## 9.2 Recipient Confirmation Interface
+
+- [ ] Display incoming payment confirmation requests.
+- [ ] Display sender information.
+- [ ] Display the total repayment amount.
+- [ ] Display associated expense groups.
+- [ ] Display individual group allocations.
+- [ ] Display payment method.
+- [ ] Display submission date.
+- [ ] Implement Confirm Receipt.
+- [ ] Implement Payment Not Received.
+- [ ] Support optional rejection reasons.
+
+## 9.3 Confirmation Logic
+
+When the recipient confirms receipt:
+
+- [ ] Verify the authenticated recipient's identity.
+- [ ] Verify the repayment is still pending.
+- [ ] Lock relevant records against concurrent updates.
+- [ ] Revalidate all repayment allocations.
+- [ ] Confirm the settlement batch.
+- [ ] Apply all associated group allocations.
+- [ ] Update group balances.
+- [ ] Update person-based balances.
+- [ ] Record the confirmation timestamp.
+- [ ] Record the status change in the audit history.
+- [ ] Notify the sender.
+- [ ] Prevent repeated confirmation.
+
+All financial updates must occur in one atomic database transaction.
+
+If any allocation fails, no partial financial updates should occur.
+
+## 9.4 Rejected Payments
+
+- [ ] Allow recipients to reject unreceived or incorrect repayments.
+- [ ] Record optional rejection reasons.
+- [ ] Update the repayment status to Rejected.
+- [ ] Release pending allocations.
+- [ ] Preserve original outstanding balances.
+- [ ] Notify the sender.
+- [ ] Allow the sender to submit a corrected repayment.
+
+## 9.5 Cancelled Payments
+
+- [ ] Allow senders to cancel pending repayments.
+- [ ] Prevent cancellation after confirmation.
+- [ ] Release pending allocations.
+- [ ] Preserve original outstanding balances.
+- [ ] Notify the recipient.
+- [ ] Record cancellation history.
+
+## 9.6 Confirmed Payment Corrections
+
+- [ ] Prevent silent editing of confirmed repayment records.
+- [ ] Prevent silent deletion of confirmed repayment records.
+- [ ] Support a correction or reversal request.
+- [ ] Require approval from both affected users.
+- [ ] Preserve original repayment history.
+- [ ] Apply approved corrections transactionally.
+
+## 9.7 Payment Status Display
+
+Implement consistent status labels:
+
+- [ ] Outstanding
+- [ ] Pending Confirmation
+- [ ] Confirmed
+- [ ] Rejected
+- [ ] Cancelled
+
+Outstanding is a derived debt status rather than a submitted repayment status.
+
+Use clear text and icons in addition to colour.
+
+## 9.8 Required End-to-End Test
+
+Using the two-user scenario from Phase 8:
+
+1. Robbie owes Vicky $100 across two groups.
+2. Robbie selects both $50 obligations.
+3. Robbie transfers $100 externally.
+4. Robbie marks the payment as sent.
+5. Vicky receives one confirmation request.
+6. Both group debts remain outstanding while pending.
+7. Vicky confirms receipt.
+8. Japan Trip's associated $50 debt is settled.
+9. University Friends' associated $50 debt is settled.
+10. Robbie's combined outstanding debt to Vicky becomes $0.
+11. Both users can view one confirmed $100 repayment.
+12. Each group displays its own $50 settlement allocation.
+
+Repeat this test using rejection, cancellation, partial repayment, and duplicate confirmation scenarios.
+
+### Phase 9 Completion Criteria
+
+Cross-group repayments require recipient confirmation, and confirmed payments accurately update every associated group without duplicate or partial financial updates.
+
+---
+
+# Phase 10 — Payment History and Notifications
+
+**Priority: Must Have**
+
+**PRD Reference:** FR-12, FR-13 and FR-14
+
+## 10.1 Payment History
+
+- [ ] Create a centralized payment history page.
+- [ ] Display incoming repayments.
+- [ ] Display outgoing repayments.
+- [ ] Display pending repayments.
+- [ ] Display confirmed repayments.
+- [ ] Display rejected repayments.
+- [ ] Display cancelled repayments.
+- [ ] Display repayment dates.
+- [ ] Display payment methods.
+- [ ] Display combined repayment totals.
+- [ ] Display associated group allocations.
+- [ ] Ensure each combined repayment appears only once in the overall history.
+
+## 10.2 Group-Level Settlement History
+
+- [ ] Display relevant repayment allocations within each group.
+- [ ] Distinguish expenses from repayments.
+- [ ] Display settlement confirmation statuses.
+- [ ] Display sender and recipient information.
+- [ ] Display confirmed allocation amounts.
+- [ ] Preserve historical financial records.
+
+## 10.3 In-App Notifications
+
+- [ ] Implement notification records.
+- [ ] Notify users of incoming payment confirmation requests.
+- [ ] Notify senders of confirmed repayments.
+- [ ] Notify senders of rejected repayments.
+- [ ] Notify recipients of cancelled repayments.
+- [ ] Notify users of group invitations.
+- [ ] Display unread notification counts.
+- [ ] Allow users to mark notifications as read.
+- [ ] Allow notifications to open related repayment records.
+- [ ] Prevent duplicate notifications.
+- [ ] Restrict notifications to authorized recipients.
+
+### Phase 10 Completion Criteria
+
+Users can review their complete repayment history and receive relevant notifications without exposing private financial information to unauthorized individuals.
+
+---
+
+# Phase 11 — Additional Free Features
+
+**Priority: Should Have**
+
+Complete only after the core settlement workflow is functional.
+
+## 11.1 Expense Categories
+
+- [ ] Add expense categories.
+- [ ] Add recognizable category icons.
+- [ ] Support food and drinks.
+- [ ] Support groceries.
+- [ ] Support shopping.
+- [ ] Support transportation.
+- [ ] Support accommodation.
+- [ ] Support entertainment.
+- [ ] Support activities.
+- [ ] Support utilities.
+- [ ] Support other expenses.
+
+## 11.2 Repayment Reminders
+
+- [ ] Allow users to send reminders for outstanding debts.
+- [ ] Support individual group reminders.
+- [ ] Support combined balance reminders.
+- [ ] Support pending confirmation reminders.
+- [ ] Implement notification frequency limits.
+- [ ] Implement reminder preferences.
+
+## 11.3 Search and Filtering
+
+- [ ] Search expense descriptions.
+- [ ] Filter expenses by category.
+- [ ] Filter expenses by payer.
+- [ ] Filter expenses by date.
+- [ ] Filter repayments by confirmation status.
+
+## 11.4 QR Code Invitations
+
+- [ ] Generate QR codes from valid invitation links.
+- [ ] Allow users to share invitation QR codes.
+- [ ] Validate QR code invitation destinations.
+
+## 11.5 Recurring Expense Templates
+
+- [ ] Allow users to save frequently used expense configurations.
+- [ ] Allow users to reuse payer and participant selections.
+- [ ] Allow users to reuse splitting preferences.
+
+---
+
+# Phase 12 — Premium Features and Monetization Preview
+
+**Priority: Optional for MVP**
+
+The initial MVP does not require real advertising or payment processing.
+
+## 12.1 Premium Upgrade Interface
+
+- [ ] Create a premium upgrade page.
+- [ ] Display free features.
+- [ ] Display the Ad-Free option.
+- [ ] Display the Group Plus option.
+- [ ] Explain the difference between account-level and group-level purchases.
+- [ ] Display proposed pricing.
+- [ ] Clearly label unavailable features as Coming Soon.
+
+Proposed pricing:
+
+- Tabby Free: HK$0
+- Ad-Free: HK$18 one-time purchase
+- Group Plus: HK$28 one-time purchase per group
+
+## 12.2 Advertisement Preview
+
+- [ ] Identify appropriate non-essential advertisement placements.
+- [ ] Create optional advertisement placeholders.
+- [ ] Ensure placeholders do not interrupt expense entry.
+- [ ] Ensure placeholders do not interrupt repayment confirmation.
+- [ ] Clearly distinguish placeholder advertisements from live advertising.
+
+## 12.3 Future Premium Development
+
+Do not implement these features until core MVP functionality has been validated.
+
+- [ ] Live advertising integration
+- [ ] Permanent ad removal purchases
+- [ ] Group Plus payment processing
+- [ ] Receipt scanning
+- [ ] Automatic currency conversion
+- [ ] AI-powered spending analytics
+- [ ] CSV and PDF expense report exports
+- [ ] Custom group themes
+- [ ] Optional subscription plans
+
+---
+
+# Phase 13 — Testing and Quality Assurance
+
+**Priority: Critical**
+
+## 13.1 Functional Testing
+
+- [ ] Test registration.
+- [ ] Test login and logout.
+- [ ] Test group creation.
+- [ ] Test group invitations.
+- [ ] Test expense creation.
+- [ ] Test expense editing.
+- [ ] Test expense deletion.
+- [ ] Test equal splitting.
+- [ ] Test exact amount splitting.
+- [ ] Test percentage splitting.
+- [ ] Test participant exclusion.
+- [ ] Test automatic balances.
+- [ ] Test simplified group settlements.
+- [ ] Test person-based balance aggregation.
+- [ ] Test combined repayments.
+- [ ] Test partial repayments.
+- [ ] Test recipient confirmation.
+- [ ] Test repayment rejection.
+- [ ] Test repayment cancellation.
+- [ ] Test repayment history.
+- [ ] Test notifications.
+
+## 13.2 Financial Accuracy Testing
+
+- [ ] Verify that expense splits always equal expense totals.
+- [ ] Verify that group member balances sum to zero.
+- [ ] Verify that confirmed repayments update balances correctly.
+- [ ] Verify that pending repayments do not reduce confirmed balances.
+- [ ] Verify that rejected repayments do not affect balances.
+- [ ] Verify that cancelled repayments do not affect balances.
+- [ ] Verify that confirmed repayments are applied only once.
+- [ ] Verify that combined repayments preserve individual group histories.
+- [ ] Verify that partial repayments leave correct outstanding amounts.
+- [ ] Verify that unrelated group members are unaffected.
+- [ ] Verify that different currencies are not incorrectly combined.
+- [ ] Verify decimal rounding.
+- [ ] Verify simultaneous repayment submissions.
+- [ ] Verify simultaneous confirmation attempts.
+- [ ] Verify atomic settlement updates.
+
+## 13.3 Required Settlement Test Cases
+
+| Scenario | Expected Result |
+|---|---|
+| $50 owed in two groups | One $100 repayment can be created |
+| $50 owed in three groups | One $150 repayment can be created |
+| Only one group selected | Only that group's obligation is included |
+| $70 paid towards $100 | $30 remains after confirmation |
+| Sender marks repayment as sent | Status becomes Pending Confirmation |
+| Recipient confirms | All selected allocations are applied |
+| Recipient rejects | Outstanding balances remain unchanged |
+| Sender cancels | Outstanding balances remain unchanged |
+| Recipient confirms twice | Repayment is applied only once |
+| Pending debt selected again | Duplicate allocation is prevented |
+| Different currencies selected | Combined repayment is prevented |
+| Different recipients selected | Separate repayments are required |
+| Unauthorized confirmation | Access is denied |
+| One allocation fails | No partial updates occur |
+| Expense changes while pending | Conflicts are detected and resolved before confirmation |
+| Opposite-direction obligations | Both directions remain separately visible |
+
+## 13.4 Security Testing
+
+- [ ] Test unauthorized group access.
+- [ ] Test unauthorized expense modifications.
+- [ ] Test unauthorized repayment creation.
+- [ ] Test unauthorized repayment confirmation.
+- [ ] Test unauthorized notification access.
+- [ ] Test invalid invitation codes.
+- [ ] Test expired invitations.
+- [ ] Test duplicate group memberships.
+- [ ] Verify server-side input validation.
+- [ ] Verify database access policies.
+- [ ] Verify private credentials are not exposed.
+- [ ] Verify financial records cannot be silently modified.
+
+## 13.5 User Interface Testing
+
+- [ ] Test desktop layouts.
+- [ ] Test mobile layouts.
+- [ ] Test tablet layouts.
+- [ ] Test navigation.
+- [ ] Test forms.
+- [ ] Test buttons.
+- [ ] Test loading states.
+- [ ] Test error states.
+- [ ] Test empty states.
+- [ ] Test long group names.
+- [ ] Test large financial amounts.
+- [ ] Test keyboard navigation.
+- [ ] Test colour contrast.
+
+## 13.6 Regression Testing
+
+- [ ] Re-test all functionality that existed before development began.
+- [ ] Confirm existing working features have not been unintentionally removed.
+- [ ] Confirm existing database records remain accessible.
+- [ ] Confirm existing user accounts remain functional.
+- [ ] Resolve regressions introduced by new features.
+
+---
+
+# Phase 14 — User Testing and Validation
+
+**Priority: Must Have**
+
+## 14.1 Test Preparation
+
+- [ ] Prepare representative test accounts.
+- [ ] Prepare sample expense groups.
+- [ ] Prepare realistic expense scenarios.
+- [ ] Prepare usability testing instructions.
+- [ ] Prepare feedback collection forms.
+
+## 14.2 Usability Testing
+
+Ask participants to complete the following tasks:
+
+- [ ] Create an account.
+- [ ] Create an expense group.
+- [ ] Invite another user.
+- [ ] Record an equally split expense.
+- [ ] Record a custom expense split.
+- [ ] Exclude a participant.
+- [ ] View outstanding balances.
+- [ ] Find a person they owe money to.
+- [ ] Combine debts across two groups.
+- [ ] Mark a repayment as sent.
+- [ ] Confirm an incoming repayment.
+- [ ] Review payment history.
+
+## 14.3 Validation Metrics
+
+- [ ] Measure expense-entry completion time.
+- [ ] Measure task completion rates.
+- [ ] Measure user errors.
+- [ ] Evaluate whether users understand outstanding balances.
+- [ ] Evaluate whether users understand pending repayments.
+- [ ] Evaluate the usefulness of cross-group settlements.
+- [ ] Evaluate the usefulness of recipient confirmation.
+- [ ] Collect qualitative feedback.
+- [ ] Identify usability improvements.
+- [ ] Document actual testing results.
+
+## 14.4 Product Refinement
+
+- [ ] Prioritize issues based on severity.
+- [ ] Resolve critical usability problems.
+- [ ] Resolve financial calculation errors.
+- [ ] Resolve confusing interface elements.
+- [ ] Improve frequently used workflows.
+- [ ] Re-test modified functionality.
+
+---
+
+# Phase 15 — Deployment and Documentation
+
+**Priority: Must Have**
+
+## 15.1 Deployment
+
+- [ ] Identify the existing deployment configuration.
+- [ ] Reuse existing hosting where appropriate.
+- [ ] Confirm deployment can remain within the bootstrapping budget.
+- [ ] Configure production environment variables.
+- [ ] Configure production database access.
+- [ ] Apply verified database migrations.
+- [ ] Deploy the responsive web application.
+- [ ] Test the deployed application.
+- [ ] Verify authentication in the deployed environment.
+- [ ] Verify group invitations in the deployed environment.
+- [ ] Verify cross-group settlement functionality.
+- [ ] Verify payment confirmation functionality.
+- [ ] Confirm existing records remain accessible.
+
+## 15.2 Project Documentation
+
+- [ ] Update README.md.
+- [ ] Document the application overview.
+- [ ] Document the technology stack.
+- [ ] Document local development instructions.
+- [ ] Document required environment variables without exposing credentials.
+- [ ] Document database setup.
+- [ ] Document database migrations.
+- [ ] Document financial calculation logic.
+- [ ] Document cross-group settlement architecture.
+- [ ] Document payment confirmation workflows.
+- [ ] Document completed functionality.
+- [ ] Document known limitations.
+- [ ] Document deferred premium features.
+- [ ] Update PRD.md if approved requirements change.
+- [ ] Update TASKLIST.md.
+- [ ] Update AUDIT.md.
+
+## 15.3 GitHub Management
+
+- [ ] Commit completed development milestones.
+- [ ] Use descriptive commit messages.
+- [ ] Avoid committing credentials.
+- [ ] Review changes before merging.
+- [ ] Confirm tests pass before merging.
+- [ ] Preserve the original development history.
+- [ ] Merge approved changes into the main branch.
+
+## 15.4 Academic Report Materials
+
+- [ ] Capture screenshots of the home dashboard.
+- [ ] Capture screenshots of group management.
+- [ ] Capture screenshots of expense entry.
+- [ ] Capture screenshots of custom expense splitting.
+- [ ] Capture screenshots of person-based balances.
+- [ ] Capture screenshots of combined repayment selection.
+- [ ] Capture screenshots of pending payment confirmation.
+- [ ] Capture screenshots of recipient confirmation.
+- [ ] Capture screenshots of confirmed balances.
+- [ ] Prepare a short MVP demonstration.
+- [ ] Document actual development tools used.
+- [ ] Document actual development costs.
+- [ ] Document testing results and limitations.
+
+---
+
+# Phase 16 — Final MVP Acceptance Checklist
+
+The MVP is complete when all critical requirements below have been implemented and verified.
+
+- [ ] Existing working functionality has been preserved.
+- [ ] Users can create independent accounts.
+- [ ] Users can create and join multiple expense groups.
+- [ ] Users can record shared expenses.
+- [ ] Users can edit and delete authorized expenses.
+- [ ] Users can split expenses equally.
+- [ ] Users can split expenses by exact amounts.
+- [ ] Users can split expenses by percentages.
+- [ ] Users can select and exclude participants.
+- [ ] Group balances are calculated accurately.
+- [ ] Suggested repayments are generated correctly.
+- [ ] Users can view balances by person.
+- [ ] Users can view balances by group.
+- [ ] Users can combine debts across multiple groups.
+- [ ] Users can record full repayments.
+- [ ] Users can record partial repayments.
+- [ ] Senders can mark repayments as sent.
+- [ ] Recipients can confirm or reject repayments.
+- [ ] Pending repayments do not prematurely clear debts.
+- [ ] Confirmed repayments update all associated group balances.
+- [ ] Duplicate repayments are prevented.
+- [ ] Payment histories remain accurate.
+- [ ] Users receive payment confirmation notifications.
+- [ ] Unauthorized users cannot access private financial records.
+- [ ] Core functionality uses persistent database storage.
+- [ ] The application supports desktop and mobile browsers.
+- [ ] All critical financial tests pass.
+- [ ] All critical security tests pass.
+- [ ] No critical regressions remain.
+- [ ] No critical bugs remain unresolved.
+- [ ] Documentation is updated.
+- [ ] The MVP is successfully deployed.
+
+---
+
+# Development Rules
+
+1. Do not rebuild the application from scratch.
+2. Review existing functionality before implementing any task.
+3. Reuse working components wherever possible.
+4. Preserve the existing technology stack unless a change is necessary and approved.
+5. Do not delete existing database records.
+6. Use database migrations for schema changes.
+7. Do not use hardcoded data for completed core features.
+8. Validate financial calculations on the server.
+9. Require recipient confirmation before applying repayments.
+10. Apply combined repayments atomically.
+11. Prevent duplicate financial records.
+12. Protect private user and group information.
+13. Prioritize core MVP functionality over premium features.
+14. Do not introduce paid services without approval.
+15. Test completed functionality before marking tasks as complete.
+16. Perform regression testing after major changes.
+17. Update TASKLIST.md after each completed milestone.
+18. Commit completed milestones to GitHub.
+19. Document blockers, limitations, and deviations from PRD.md.
+20. Do not claim that functionality is complete unless it has been verified.
