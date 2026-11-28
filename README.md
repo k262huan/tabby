@@ -1,14 +1,25 @@
 # Tabby — Shared Expenses
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+Tabby is a mobile-first shared expense tracker for trips, dinners, and everyday plans. This repository contains the functional MVP built with the Manus web-db-user starter (React, Express, tRPC, and Drizzle).
+
+## MVP highlights
+
+- Manus OAuth sign-in, logout, and profile/settings affordances.
+- Group creation, member lists, invitation links, and join-code flow.
+- Expense entry with equal or custom participant splits and validation.
+- Derived balances that include repayments without double-counting.
+- Chronological expense history with category/member filters.
+- Repayment tracking and seeded Japan Trip demonstration data.
+- Responsive desktop sidebar and mobile bottom navigation.
+
+The current MVP persists the active workspace in browser storage keyed to the signed-in user so the full interaction can be tested immediately. The managed database and starter auth contracts remain configured for a future server-backed workspace model.
+
+## Development
 
 - `pnpm dev`: development server; honors `PORT` (default 3000).
 - `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+- `pnpm db:migrate`: apply checked-in migrations.
+- `pnpm db:push`: generate and apply intentional schema changes.
+- `pnpm check` / `pnpm test`: typecheck and application tests.
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
-
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
-
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+Platform configuration is readable and editable through `webdev.config`. Private runtime values remain server-side, and the managed `/manus-storage/` namespace is reserved for platform assets.
