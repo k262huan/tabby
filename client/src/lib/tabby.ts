@@ -310,8 +310,8 @@ export function calculateMemberNet(workspace: Workspace, groupId?: string) {
     .filter(settlement => !groupId || settlement.groupId === groupId)
     .forEach(settlement => {
       nets[settlement.fromId] =
-        (nets[settlement.fromId] ?? 0) - settlement.amount;
-      nets[settlement.toId] = (nets[settlement.toId] ?? 0) + settlement.amount;
+        (nets[settlement.fromId] ?? 0) + settlement.amount;
+      nets[settlement.toId] = (nets[settlement.toId] ?? 0) - settlement.amount;
     });
   return Object.fromEntries(
     Object.entries(nets).map(([id, value]) => [
@@ -367,4 +367,20 @@ export function saveWorkspace(userKey: string, workspace: Workspace) {
 
 export function newId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+// Keep obligations in independent groups separate instead of cancelling them.
+export function personalBalances(workspace: Workspace, memberId = CURRENT_MEMBER_ID) {
+  let owedCents = 0;
+  let owingCents = 0;
+  for (const group of workspace.groups) {
+    const cents = Math.round((calculateMemberNet(workspace, group.id)[memberId] ?? 0) * 100);
+    owedCents += Math.max(cents, 0);
+    owingCents += Math.max(-cents, 0);
+  }
+  return { owedToYou: owedCents / 100, youOwe: owingCents / 100 };
+}
+
+export function inviteLink(origin: string, code: string) {
+  return `${origin}/join/${encodeURIComponent(code)}`;
 }

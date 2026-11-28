@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Bell,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -22,11 +21,9 @@ import {
   LogOut,
   Menu,
   MoreHorizontal,
-  Pencil,
   Plane,
   Plus,
   ReceiptText,
-  Search,
   Settings2,
   SlidersHorizontal,
   Sparkles,
@@ -41,6 +38,8 @@ import {
 } from "lucide-react";
 import {
   activeBalances,
+  personalBalances,
+  inviteLink,
   buildEqualShares,
   calculateMemberNet,
   categoryColors,
@@ -218,9 +217,7 @@ export default function Home() {
     groupById(workspace, selectedGroupId) ?? workspace.groups[0];
   const currentMember = memberById(workspace, CURRENT_MEMBER_ID);
   const nets = useMemo(() => calculateMemberNet(workspace), [workspace]);
-  const personalNet = nets[CURRENT_MEMBER_ID] ?? 0;
-  const owedToYou = Math.max(personalNet, 0);
-  const youOwe = Math.max(-personalNet, 0);
+  const { owedToYou, youOwe } = personalBalances(workspace);
   const totalTracked = workspace.expenses.reduce(
     (sum, expense) => sum + expense.amount,
     0
@@ -504,11 +501,12 @@ export default function Home() {
   async function copyInvite(groupId: string) {
     const group = groupById(workspace, groupId);
     if (!group) return;
-    const link = `${window.location.origin}/join/${encodeURIComponent(group.inviteCode)}`;
+    const link = inviteLink(window.location.origin, group.inviteCode);
     try {
       await navigator.clipboard.writeText(link);
     } catch {
-      /* Clipboard may be unavailable in Preview. */
+      notify("Could not copy the link. Open Invite and copy the displayed link manually.");
+      return;
     }
     notify("Invite link copied to your clipboard.");
   }
@@ -522,7 +520,7 @@ export default function Home() {
         code.includes(item.inviteCode)
     );
     if (!group)
-      return setFormError("That invite code does not match a Tabby group.");
+      return setFormError("No group with that code is saved in this browser. Joining groups from other devices is not supported yet.");
     if (group.memberIds.includes(CURRENT_MEMBER_ID)) {
       notify("You are already a member of this group.");
     } else {
@@ -633,13 +631,13 @@ export default function Home() {
             <div>
               <strong>
                 {isAuthenticated
-                  ? "Synced with your account"
+                  ? "Saved on this device"
                   : "Demo workspace"}
               </strong>
               <small>
                 {isAuthenticated
-                  ? "Your activity is ready"
-                  : "Sign in to keep your own copy"}
+                  ? "No cloud backup or sync"
+                  : "Changes stay in this browser"}
               </small>
             </div>
           </div>
@@ -690,16 +688,6 @@ export default function Home() {
             </strong>
           </div>
           <div className="topbar-actions">
-            <button className="icon-button" title="Search">
-              <Search size={17} />
-            </button>
-            <button
-              className="icon-button notification-button"
-              title="Notifications"
-            >
-              <Bell size={17} />
-              <i />
-            </button>
             <div className="top-avatar">
               <Avatar
                 name={workspace.profile.name}
@@ -716,7 +704,7 @@ export default function Home() {
             <div>
               <strong>You're exploring a demo workspace.</strong>
               <span>
-                Sign in with Manus to keep your own groups and expenses.
+                Sign in for a separate local workspace. Data stays in this browser.
               </span>
             </div>
             <button
@@ -898,7 +886,7 @@ export default function Home() {
       {modal === "join" && (
         <Modal
           title="Join a group"
-          subtitle="Paste an invite code from a friend to join their shared expenses."
+          subtitle="Open a group already saved in this browser. Cross-device invitations are not available yet."
           onClose={closeModal}
         >
           <div className="form-stack">
@@ -974,6 +962,7 @@ function DashboardView({
   const groupExpenses = selectedGroup
     ? recentExpenses.filter(expense => expense.groupId === selectedGroup.id)
     : [];
+  const focusNet = selectedGroup ? (calculateMemberNet(workspace, selectedGroup.id)[CURRENT_MEMBER_ID] ?? 0) : 0;
   const dashboardDate = new Intl.DateTimeFormat("en-CA", {
     weekday: "long",
     month: "long",
@@ -1053,13 +1042,13 @@ function DashboardView({
             <div>
               <span className="balance-label">Your balance</span>
               <strong
-                className={nets.you >= 0 ? "positive-text" : "negative-text"}
+                className={focusNet >= 0 ? "positive-text" : "negative-text"}
               >
-                {nets.you >= 0 ? "+" : "−"}
-                {money(Math.abs(nets.you ?? 0))}
+                {focusNet >= 0 ? "+" : "−"}
+                {money(Math.abs(focusNet))}
               </strong>
               <small>
-                {nets.you >= 0 ? "You are owed" : "You owe the group"}
+                {focusNet >= 0 ? "You are owed" : "You owe the group"}
               </small>
             </div>
             <div className="balance-pill">
@@ -1595,7 +1584,7 @@ function HistoryView({
           className="button button-outline"
           onClick={() => window.print()}
         >
-          <Clipboard size={16} /> Export view
+          <Clipboard size={16} /> Print / Save PDF
         </button>
       </section>
       <section className="filter-bar">
@@ -1799,7 +1788,7 @@ function ProfileView({
               />
             </div>
             <span className="profile-edit-label">
-              <Pencil size={14} /> Profile photo
+              Profile initials
             </span>
           </div>
           <div className="profile-card-body">
@@ -1851,12 +1840,12 @@ function ProfileView({
         <div>
           <p className="eyebrow">Account access</p>
           <h2>
-            {isAuthenticated ? "Your account is connected" : "Sign in to sync"}
+            {isAuthenticated ? "Your account is connected" : "Sign in for a local workspace"}
           </h2>
           <p>
             {isAuthenticated
-              ? "Your Manus sign-in is ready for private workspace access."
-              : "Sign in with Manus to keep your workspace tied to your account."}
+              ? "Your account is connected. Expenses are stored only in this browser."
+              : "Sign in with Manus for a separate workspace on this device. Cloud sync is not available."}
           </p>
         </div>
         {isAuthenticated ? (
@@ -2295,11 +2284,11 @@ function InviteModal({
 }) {
   const group = groupById(workspace, groupId);
   if (!group) return null;
-  const invite = `https://tabby.app/join/${group.inviteCode}`;
+  const invite = inviteLink(window.location.origin, group.inviteCode);
   return (
     <Modal
       title={`Invite to ${group.name}`}
-      subtitle="Anyone with this link can join the group in the MVP workspace."
+      subtitle="Local preview only: this link cannot share a group with another device."
       onClose={onClose}
     >
       <div className="invite-visual">
@@ -2307,7 +2296,7 @@ function InviteModal({
           <Link2 size={24} />
         </div>
         <strong>Share the good stuff, not a spreadsheet.</strong>
-        <p>Send this link to your friends and they can join with one tap.</p>
+        <p>This link opens a group already saved in this browser. Shared invitations require cloud storage.</p>
       </div>
       <div className="copy-field">
         <span>{invite}</span>

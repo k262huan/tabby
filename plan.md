@@ -4,7 +4,7 @@
 
 Tabby is a mobile-first shared-expense workspace for small groups. The starter's Manus OAuth flow remains the sign-in/sign-up surface. The first MVP keeps the product fast to try: the authenticated user's profile is paired with realistic local demo data and all group, expense, split, and settlement changes are persisted in browser storage under the current user key. This avoids introducing unneeded backend complexity while keeping the calculations deterministic and the experience demonstrable in Preview.
 
-The core calculation model stores each expense as a payer, participants, category, and explicit per-member shares. A member's net is `payments made + settlements received - expense shares - settlements sent`; positive means the group owes them and negative means they owe the group. Equal splits are generated in cents with remainder-safe allocation, and custom splits are accepted only when the allocated cents equal the total cents. All derived balances are recomputed from the current expense and settlement collections, so edits and deletes cannot double-count.
+The core calculation model stores each expense as a payer, participants, category, and explicit per-member shares. A member's net is `payments made + settlements sent - expense shares - settlements received`; positive means the group owes them and negative means they owe the group. Equal splits are generated in cents with remainder-safe allocation, and custom splits are accepted only when the allocated cents equal the total cents. All derived balances are recomputed from the current expense and settlement collections, so edits and deletes cannot double-count.
 
 ## Project structure
 

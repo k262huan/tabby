@@ -23,3 +23,9 @@ The current MVP persists the active workspace in browser storage keyed to the si
 - `pnpm check` / `pnpm test`: typecheck and application tests.
 
 Platform configuration is readable and editable through `webdev.config`. Private runtime values remain server-side, and the managed `/manus-storage/` namespace is reserved for platform assets.
+
+## Current limits
+
+Workspace data stays in this browser, even after sign-in; it is not backed up or synchronized between devices. Invitation links only resolve groups already in that local workspace. Real collaboration requires server-backed groups, memberships, expenses, and repayments. Search, notifications, photo upload, and money transfers are not implemented. History supports browser printing / saving as PDF, not a structured data export. Currency is currently CAD.
+
+Balances include repayments in the direction that reduces the sender's debt and the recipient's receivable. Overview debt and receivable totals sum each group's position separately, while the focus card shows only its selected group's balance.

@@ -1249,3 +1249,11 @@ The MVP is complete when all critical requirements below have been implemented a
 18. Commit completed milestones to GitHub.
 19. Document blockers, limitations, and deviations from PRD.md.
 20. Do not claim that functionality is complete unless it has been verified.
+
+## Progress note — 2026-11-29: Existing MVP bug fixes
+
+Corrected repayment signs, separated dashboard debt and receivable totals by group, scoped the focus-card balance to its group, unified invitation URLs, handled clipboard failures, clarified local-only persistence, and removed inactive search/notification controls. The print action and profile-initials label now describe their actual behavior.
+
+Verification: 13 automated tests passed (including six new balance/link regression tests), TypeScript checking passed, and the production client/server build succeeded. These checks were completed before this push; browser end-to-end verification remains outstanding.
+
+These fixes do not complete the broader PRD phases. Server persistence, person-based settlements, real shared invitations, and recipient-confirmed repayments remain outstanding. Current local repayments still affect balances immediately; the required confirmation workflow is not implemented. Existing phase checkboxes remain unchanged.
