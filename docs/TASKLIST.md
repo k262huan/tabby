@@ -51,37 +51,39 @@ A task should only be marked as completed after its functionality has been verif
 
 Complete this phase before implementing new features.
 
+**Status: PARTIALLY IMPLEMENTED / NEEDS REVIEW (2026-11-29).** See [AUDIT.md](AUDIT.md). Completed review items reflect source inspection and the recorded local checks, not full production acceptance. The PRD ends in FR-06; later requirements were reviewed using this task list. Full secret/history and live auth/database verification and implementation-plan confirmation remain outstanding. Baseline commit: `440123f`; development branch: `codex/phase-0-audit`.
+
 ## 0.1 Repository Setup
 
-- [ ] Access the existing Tabby GitHub repository.
-- [ ] Clone or import the existing repository into the development environment.
-- [ ] Identify the current development branch.
-- [ ] Preserve the original codebase through a backup branch or commit.
-- [ ] Create a separate development branch for new implementation.
-- [ ] Review the existing README and documentation.
-- [ ] Review existing commit history.
-- [ ] Install required dependencies.
-- [ ] Identify required environment variables.
+- [x] Access the existing Tabby GitHub repository.
+- [x] Clone or import the existing repository into the development environment.
+- [x] Identify the current development branch.
+- [x] Preserve the original codebase through a backup branch or commit.
+- [x] Create a separate development branch for new implementation.
+- [x] Review the existing README and documentation.
+- [x] Review existing commit history.
+- [x] Install required dependencies.
+- [x] Identify required environment variables.
 - [ ] Confirm that private credentials are not exposed.
-- [ ] Successfully run the existing application locally or in the development environment.
+- [x] Successfully run the existing application locally or in the development environment.
 
 ## 0.2 Codebase Audit
 
-- [ ] Identify the existing frontend framework.
-- [ ] Identify the existing backend framework.
-- [ ] Identify the existing database and authentication services.
-- [ ] Review the folder structure.
-- [ ] Review existing pages and routes.
-- [ ] Review reusable UI components.
-- [ ] Review existing styling and design system.
-- [ ] Review database schemas.
-- [ ] Review existing API endpoints.
-- [ ] Review financial calculation logic.
-- [ ] Identify hardcoded or placeholder data.
-- [ ] Identify incomplete features.
-- [ ] Identify existing bugs.
-- [ ] Identify potential security vulnerabilities.
-- [ ] Identify unnecessary dependencies or duplicate components.
+- [x] Identify the existing frontend framework.
+- [x] Identify the existing backend framework.
+- [x] Identify the existing database and authentication services.
+- [x] Review the folder structure.
+- [x] Review existing pages and routes.
+- [x] Review reusable UI components.
+- [x] Review existing styling and design system.
+- [x] Review database schemas.
+- [x] Review existing API endpoints.
+- [x] Review financial calculation logic.
+- [x] Identify hardcoded or placeholder data.
+- [x] Identify incomplete features.
+- [x] Identify existing bugs.
+- [x] Identify potential security vulnerabilities.
+- [x] Identify unnecessary dependencies or duplicate components.
 
 ## 0.3 PRD Gap Analysis
 
@@ -118,15 +120,15 @@ Classify each feature as:
 
 ## 0.4 Development Planning
 
-- [ ] Identify which existing components can be reused.
-- [ ] Identify which existing features require modifications.
-- [ ] Identify missing features that must be developed.
-- [ ] Identify required database migrations.
-- [ ] Identify dependencies between development tasks.
-- [ ] Identify potential conflicts with existing functionality.
-- [ ] Update TASKLIST.md based on the audit.
-- [ ] Mark verified existing functionality as completed.
-- [ ] Document proposed architectural changes.
+- [x] Identify which existing components can be reused.
+- [x] Identify which existing features require modifications.
+- [x] Identify missing features that must be developed.
+- [x] Identify required database migrations.
+- [x] Identify dependencies between development tasks.
+- [x] Identify potential conflicts with existing functionality.
+- [x] Update TASKLIST.md based on the audit.
+- [x] Mark verified existing functionality as completed.
+- [x] Document proposed architectural changes.
 - [ ] Confirm the implementation plan before major changes.
 
 ### Phase 0 Completion Criteria
