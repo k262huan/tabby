@@ -1257,3 +1257,7 @@ Corrected repayment signs, separated dashboard debt and receivable totals by gro
 Verification: 13 automated tests passed (including six new balance/link regression tests), TypeScript checking passed, and the production client/server build succeeded. These checks were completed before this push; browser end-to-end verification remains outstanding.
 
 These fixes do not complete the broader PRD phases. Server persistence, person-based settlements, real shared invitations, and recipient-confirmed repayments remain outstanding. Current local repayments still affect balances immediately; the required confirmation workflow is not implemented. Existing phase checkboxes remain unchanged.
+
+## Deployment visibility check — 2026-11-29
+
+Added the requested `roomies` demo group with four existing demo members: the current user (Alex Chen by default), Maya Singh, Liam Wong, and Zoe Martin. Existing saved workspaces receive the group without replacing expenses or profile edits, and repeated loads do not duplicate it. Verified new/existing workspace behavior, TypeScript, all 13 tests, and the client production build. This is demo data, not real invitations or shared account membership.

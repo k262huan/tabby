@@ -123,6 +123,14 @@ export const seedWorkspace: Workspace = {
   members,
   groups: [
     {
+      id: "roomies",
+      name: "roomies",
+      emoji: "🏠",
+      memberIds: [...allMembers],
+      inviteCode: "ROOMIES-DEMO",
+      createdAt: "2026-11-29",
+    },
+    {
       id: "japan-trip",
       name: "Japan Trip",
       emoji: "🗾",
@@ -338,7 +346,20 @@ export function loadWorkspace(
   if (typeof window !== "undefined") {
     try {
       const stored = window.localStorage.getItem(persistKey(userKey));
-      if (stored) return JSON.parse(stored) as Workspace;
+      if (stored) {
+        const workspace = JSON.parse(stored) as Workspace;
+        // Add the deployment-demo group without replacing saved expenses or profiles.
+        if (!workspace.groups.some(group => group.id === "roomies")) {
+          const roomies = seedWorkspace.groups.find(group => group.id === "roomies")!;
+          workspace.groups.unshift(structuredClone(roomies));
+          for (const id of roomies.memberIds) {
+            if (!workspace.members.some(member => member.id === id)) {
+              workspace.members.push(structuredClone(seedWorkspace.members.find(member => member.id === id)!));
+            }
+          }
+        }
+        return workspace;
+      }
     } catch {
       // Ignore malformed local data and restore the demo workspace.
     }
