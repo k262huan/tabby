@@ -1,3 +1,4 @@
+import PaymentHistory from "@/components/PaymentHistory";
 import NotificationInbox from "@/components/NotificationInbox";
 import PersonBalances from "@/components/PersonBalances";
 import { calculateSplit, decimalUnits } from "@/lib/splits";
@@ -1738,58 +1739,7 @@ function SettlementsView({
           <small>Nothing is double-counted</small>
         </div>
       </section>
-      <section className="panel">
-        <div className="panel-heading">
-          <div>
-            <p className="eyebrow">Repayment history</p>
-            <h2>Recent settlements</h2>
-          </div>
-          <SlidersHorizontal size={17} className="muted-icon" />
-        </div>
-        <div className="p-4">
-          <p>
-            {workspace.repaymentBatches?.length ?? 0} combined requests (listed
-            once per repayment)
-          </p>
-          <button className="button button-outline" onClick={onBalances}>
-            View combined repayments
-          </button>
-        </div>
-        {repayments.length ? (
-          repayments.map(settlement => {
-            const from = memberById(workspace, settlement.fromId);
-            const to = memberById(workspace, settlement.toId);
-            return (
-              <div className="settlement-row" key={settlement.id}>
-                <span className="settlement-icon">
-                  <Check size={17} />
-                </span>
-                <div>
-                  <strong>
-                    {from.id === CURRENT_MEMBER_ID ? "You" : from.name} paid{" "}
-                    {to.id === CURRENT_MEMBER_ID ? "you" : to.name}
-                  </strong>
-                  <small>
-                    {settlement.note || "Repayment"} ·{" "}
-                    {shortDate(settlement.date)}
-                  </small>
-                </div>
-                <span className="settlement-amount">
-                  {money(settlement.amount)}
-                </span>
-                <span className="status-chip">
-                  <CheckCircle2 size={13} /> Settled
-                </span>
-              </div>
-            );
-          })
-        ) : (
-          <EmptyState
-            title="No individual repayments yet"
-            body="When someone pays their share, record it here."
-          />
-        )}
-      </section>
+      <PaymentHistory workspace={workspace} onBalances={onBalances} />
     </>
   );
 }

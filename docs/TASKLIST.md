@@ -1300,3 +1300,15 @@ Validation: 22 automated tests passed, TypeScript passed, and the production cli
 Validation: all 32 tests, TypeScript and production client/server builds passed. Browser checks verified partial receipt, pending debt, rejection without balance reduction, released reservations, inbox events, and read state after refresh. Automated tests also cover multi-group confirmation, changed expenses, duplicate transitions and invalid allocations. Existing config-script and bundle-size build warnings remain.
 
 Scope: local browser demo, CAD only, no money transfers or real notifications. Recipient actions are explicitly simulated, not authenticated. Group suggestions simplify net positions rather than preserve original bilateral IOUs. Legacy single-group repayment entries still take effect immediately; the confirmation flow applies to new combined requests from Balances. Shared persistence, authorization, Supabase and production phase completion remain deferred.
+
+## Demo milestone — Centralized payment history (2026-11-29)
+
+- [x] Display combined requests and legacy repayments together on Settlements, newest dates first.
+- [x] Show pending, confirmed, rejected and cancelled requests with sender, recipient, total and group allocations.
+- [x] Filter by status, incoming/outgoing direction and group, with a clear-filters action and empty state.
+- [x] Exclude settlement allocation rows from the overall history to avoid counting combined payments twice.
+- [x] Preserve complete payment totals when filtering by an associated group and explain this behavior.
+
+Validation: TypeScript passed, all 34 automated tests passed, and the production client build succeeded. Browser checks verified centralized records, rejection filtering, combined direction filtering, empty results, and clearing filters. Existing build warnings remain unchanged.
+
+Local demo only. Legacy entries are labelled as immediately recorded; payment methods are shown as not recorded rather than inferred. No backend or authorization work was added, and full Phase 10 completion remains pending.
