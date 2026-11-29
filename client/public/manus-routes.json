@@ -8,6 +8,7 @@
     { "path": "/join/:code", "title": "Join Group" },
     { "path": "/add-expense", "title": "Add Expense" },
     { "path": "/history", "title": "Expense History" },
+    { "path": "/settlements/:id", "title": "Repayment Details" },
     { "path": "/settlements", "title": "Settlements" },
     { "path": "/profile", "title": "Profile & Settings" }
   ]

@@ -1345,3 +1345,9 @@ Validation: TypeScript, all 34 existing regression tests and the production clie
 Replaced the expense editor category dropdown with visible icon choices. One category remains selected per expense. Native radio inputs support keyboard arrows and screen readers, with a visible focus ring and a two-column layout on narrow screens.
 
 Validation: TypeScript and production client build passed. Browser checks verified click selection, exclusive selection, arrow-key navigation and desktop visual layout. Existing build warnings remain.
+
+## Demo milestone — Notification repayment details (2026-11-29)
+
+Notifications now open their related combined repayment at a dedicated route and mark the notification read. The view displays the current status, participants, total and allocations, with a return to full history. Missing records show a browser-workspace availability message.
+
+Validation: TypeScript and production client build passed. Browser checks opened the exact rejected repayment from its notification and verified the same details after refresh. This remains local browser data, not a shareable cross-account payment record. Existing build warnings remain.

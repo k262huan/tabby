@@ -756,6 +756,9 @@ export default function Home() {
             <NotificationInbox
               workspace={workspace}
               onChange={setWorkspace}
+              onPayment={id =>
+                setLocation("/settlements/" + encodeURIComponent(id))
+              }
               onBalances={() => go("balances")}
             />
           )}

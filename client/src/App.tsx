@@ -16,6 +16,7 @@ function Router() {
       <Route path="/group/:id" component={Home} />
       <Route path="/join/:code" component={Home} />
       <Route path="/history" component={Home} />
+      <Route path="/settlements/:id" component={Home} />
       <Route path="/settlements" component={Home} />
       <Route path="/profile" component={Home} />
       <Route path="/add-expense" component={Home} />

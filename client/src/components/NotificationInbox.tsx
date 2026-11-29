@@ -4,10 +4,12 @@ export default function NotificationInbox({
   workspace,
   onChange,
   onBalances,
+  onPayment,
 }: {
   workspace: Workspace;
   onChange: (workspace: Workspace) => void;
   onBalances: () => void;
+  onPayment: (id: string) => void;
 }) {
   const notifications = workspace.notifications ?? [];
   const unread = notifications.filter(item => !item.read).length;
@@ -57,8 +59,14 @@ export default function NotificationInbox({
           </p>
           <p className="my-3">{item.message}</p>
           <div className="flex flex-wrap gap-2">
-            <button className="button button-outline" onClick={onBalances}>
-              View repayments
+            <button
+              className="button button-outline"
+              onClick={() => {
+                markRead(item.id);
+                onPayment(item.batchId);
+              }}
+            >
+              View repayment
             </button>
             {!item.read && (
               <button
