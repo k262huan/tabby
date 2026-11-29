@@ -661,19 +661,6 @@ export default function Home() {
           </button>
         </nav>
         <div className="sidebar-bottom">
-          <div className={`sync-card ${isAuthenticated ? "is-synced" : ""}`}>
-            <span className="sync-dot" />
-            <div>
-              <strong>
-                {isAuthenticated ? "Saved on this device" : "Demo workspace"}
-              </strong>
-              <small>
-                {isAuthenticated
-                  ? "No cloud backup or sync"
-                  : "Changes stay in this browser"}
-              </small>
-            </div>
-          </div>
           <div className="sidebar-user">
             <Avatar
               name={workspace.profile.name}
@@ -733,24 +720,6 @@ export default function Home() {
             </div>
           </div>
         </header>
-
-        {!isAuthenticated && (
-          <div className="login-banner">
-            <div>
-              <strong>You're exploring a demo workspace.</strong>
-              <span>
-                Sign in for a separate local workspace. Data stays in this
-                browser.
-              </span>
-            </div>
-            <button
-              className="button button-dark button-small"
-              onClick={() => startLogin()}
-            >
-              Sign in <ArrowRight size={15} />
-            </button>
-          </div>
-        )}
 
         <div className="page-wrap">
           {activeView === "notifications" && (
