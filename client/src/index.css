@@ -861,6 +861,15 @@ select:focus-visible {
   font-size: 15px;
   letter-spacing: -0.035em;
 }
+.group-archive-tag {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f0f2ef;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
 .group-name-line svg {
   color: #b6c2c0;
 }

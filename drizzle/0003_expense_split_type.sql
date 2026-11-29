@@ -1,0 +1,1 @@
+ALTER TABLE `expenses` ADD `splitType` enum('equal','exact','percentage') DEFAULT 'equal' NOT NULL;

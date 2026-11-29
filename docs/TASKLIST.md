@@ -53,35 +53,35 @@ Complete this phase before implementing new features.
 
 ## 0.1 Repository Setup
 
-- [ ] Access the existing Tabby GitHub repository.
-- [ ] Clone or import the existing repository into the development environment.
-- [ ] Identify the current development branch.
-- [ ] Preserve the original codebase through a backup branch or commit.
-- [ ] Create a separate development branch for new implementation.
-- [ ] Review the existing README and documentation.
-- [ ] Review existing commit history.
-- [ ] Install required dependencies.
-- [ ] Identify required environment variables.
-- [ ] Confirm that private credentials are not exposed.
-- [ ] Successfully run the existing application locally or in the development environment.
+- [x] Access the existing Tabby GitHub repository.
+- [x] Clone or import the existing repository into the development environment.
+- [x] Identify the current development branch.
+- [x] Preserve the original codebase through a backup branch or commit.
+- [x] Create a separate development branch for new implementation.
+- [x] Review the existing README and documentation.
+- [x] Review existing commit history.
+- [x] Install required dependencies.
+- [x] Identify required environment variables.
+- [x] Confirm that private credentials are not exposed.
+- [x] Successfully run the existing application locally or in the development environment.
 
 ## 0.2 Codebase Audit
 
-- [ ] Identify the existing frontend framework.
-- [ ] Identify the existing backend framework.
-- [ ] Identify the existing database and authentication services.
-- [ ] Review the folder structure.
-- [ ] Review existing pages and routes.
-- [ ] Review reusable UI components.
-- [ ] Review existing styling and design system.
-- [ ] Review database schemas.
-- [ ] Review existing API endpoints.
-- [ ] Review financial calculation logic.
-- [ ] Identify hardcoded or placeholder data.
-- [ ] Identify incomplete features.
-- [ ] Identify existing bugs.
-- [ ] Identify potential security vulnerabilities.
-- [ ] Identify unnecessary dependencies or duplicate components.
+- [x] Identify the existing frontend framework.
+- [x] Identify the existing backend framework.
+- [x] Identify the existing database and authentication services.
+- [x] Review the folder structure.
+- [x] Review existing pages and routes.
+- [x] Review reusable UI components.
+- [x] Review existing styling and design system.
+- [x] Review database schemas.
+- [x] Review existing API endpoints.
+- [x] Review financial calculation logic.
+- [x] Identify hardcoded or placeholder data.
+- [x] Identify incomplete features.
+- [x] Identify existing bugs.
+- [x] Identify potential security vulnerabilities.
+- [x] Identify unnecessary dependencies or duplicate components.
 
 ## 0.3 PRD Gap Analysis
 
@@ -89,24 +89,24 @@ Compare the existing application against every functional requirement in PRD.md.
 
 Create a file named AUDIT.md containing the following information for each requirement:
 
-| Requirement | Existing Implementation | Status | Required Changes |
-|---|---|---|---|
-| Authentication | To be reviewed | Unknown | To be determined |
-| Home dashboard | To be reviewed | Unknown | To be determined |
-| Group management | To be reviewed | Unknown | To be determined |
-| Group invitations | To be reviewed | Unknown | To be determined |
-| Expense entry | To be reviewed | Unknown | To be determined |
-| Custom expense splitting | To be reviewed | Unknown | To be determined |
-| Automatic balances | To be reviewed | Unknown | To be determined |
-| Simplified settlements | To be reviewed | Unknown | To be determined |
-| Person-based balances | To be reviewed | Unknown | To be determined |
-| Cross-group settlements | To be reviewed | Unknown | To be determined |
-| Payment confirmation | To be reviewed | Unknown | To be determined |
-| Settlement tracking | To be reviewed | Unknown | To be determined |
-| Expense history | To be reviewed | Unknown | To be determined |
-| Notifications | To be reviewed | Unknown | To be determined |
-| User profile | To be reviewed | Unknown | To be determined |
-| Responsive design | To be reviewed | Unknown | To be determined |
+| Requirement              | Existing Implementation | Status  | Required Changes |
+| ------------------------ | ----------------------- | ------- | ---------------- |
+| Authentication           | To be reviewed          | Unknown | To be determined |
+| Home dashboard           | To be reviewed          | Unknown | To be determined |
+| Group management         | To be reviewed          | Unknown | To be determined |
+| Group invitations        | To be reviewed          | Unknown | To be determined |
+| Expense entry            | To be reviewed          | Unknown | To be determined |
+| Custom expense splitting | To be reviewed          | Unknown | To be determined |
+| Automatic balances       | To be reviewed          | Unknown | To be determined |
+| Simplified settlements   | To be reviewed          | Unknown | To be determined |
+| Person-based balances    | To be reviewed          | Unknown | To be determined |
+| Cross-group settlements  | To be reviewed          | Unknown | To be determined |
+| Payment confirmation     | To be reviewed          | Unknown | To be determined |
+| Settlement tracking      | To be reviewed          | Unknown | To be determined |
+| Expense history          | To be reviewed          | Unknown | To be determined |
+| Notifications            | To be reviewed          | Unknown | To be determined |
+| User profile             | To be reviewed          | Unknown | To be determined |
+| Responsive design        | To be reviewed          | Unknown | To be determined |
 
 Classify each feature as:
 
@@ -118,16 +118,16 @@ Classify each feature as:
 
 ## 0.4 Development Planning
 
-- [ ] Identify which existing components can be reused.
-- [ ] Identify which existing features require modifications.
-- [ ] Identify missing features that must be developed.
-- [ ] Identify required database migrations.
-- [ ] Identify dependencies between development tasks.
-- [ ] Identify potential conflicts with existing functionality.
-- [ ] Update TASKLIST.md based on the audit.
-- [ ] Mark verified existing functionality as completed.
-- [ ] Document proposed architectural changes.
-- [ ] Confirm the implementation plan before major changes.
+- [x] Identify which existing components can be reused.
+- [x] Identify which existing features require modifications.
+- [x] Identify missing features that must be developed.
+- [x] Identify required database migrations.
+- [x] Identify dependencies between development tasks.
+- [x] Identify potential conflicts with existing functionality.
+- [x] Update TASKLIST.md based on the audit.
+- [x] Mark verified existing functionality as completed.
+- [x] Document proposed architectural changes.
+- [x] Confirm the implementation plan before major changes.
 
 ### Phase 0 Completion Criteria
 
@@ -148,10 +148,10 @@ Classify each feature as:
 
 ## 1.1 Application Architecture
 
-- [ ] Preserve the existing technology stack where feasible.
-- [ ] Resolve critical existing application errors.
+- [x] Preserve the existing technology stack where feasible.
+- [x] Resolve critical existing application errors.
 - [ ] Organize application routes and page structure.
-- [ ] Identify and reuse shared components.
+- [x] Identify and reuse shared components.
 - [ ] Configure environment variables.
 - [ ] Establish consistent error handling.
 - [ ] Establish loading and empty states.
@@ -182,13 +182,13 @@ Future entities:
 
 - [ ] Review existing database records.
 - [ ] Back up existing data before schema changes.
-- [ ] Identify existing tables that can be extended.
-- [ ] Avoid creating duplicate tables for existing functionality.
-- [ ] Create migration scripts for required schema changes.
-- [ ] Establish foreign key relationships.
-- [ ] Add appropriate database constraints.
-- [ ] Add unique constraints to prevent duplicate records.
-- [ ] Add indexes for frequently accessed records.
+- [x] Identify existing tables that can be extended.
+- [x] Avoid creating duplicate tables for existing functionality.
+- [x] Create migration scripts for required schema changes.
+- [x] Establish foreign key relationships.
+- [x] Add appropriate database constraints.
+- [x] Add unique constraints to prevent duplicate records.
+- [x] Add indexes for frequently accessed records.
 - [ ] Test migrations in a development environment.
 - [ ] Confirm existing data remains accessible after migration.
 
@@ -366,9 +366,9 @@ Users can navigate between all core application sections on desktop and mobile w
 - [ ] Implement administrator and member permissions.
 - [ ] Allow administrators to manage invitations.
 - [ ] Prevent member removal from invalidating financial records.
-- [ ] Implement group archiving.
-- [ ] Display warnings when archiving groups with outstanding balances.
-- [ ] Preserve archived group histories.
+- [x] Implement group archiving.
+- [x] Display warnings when archiving groups with outstanding balances.
+- [x] Preserve archived group histories.
 
 ### Phase 4 Completion Criteria
 
@@ -1008,24 +1008,24 @@ Do not implement these features until core MVP functionality has been validated.
 
 ## 13.3 Required Settlement Test Cases
 
-| Scenario | Expected Result |
-|---|---|
-| $50 owed in two groups | One $100 repayment can be created |
-| $50 owed in three groups | One $150 repayment can be created |
-| Only one group selected | Only that group's obligation is included |
-| $70 paid towards $100 | $30 remains after confirmation |
-| Sender marks repayment as sent | Status becomes Pending Confirmation |
-| Recipient confirms | All selected allocations are applied |
-| Recipient rejects | Outstanding balances remain unchanged |
-| Sender cancels | Outstanding balances remain unchanged |
-| Recipient confirms twice | Repayment is applied only once |
-| Pending debt selected again | Duplicate allocation is prevented |
-| Different currencies selected | Combined repayment is prevented |
-| Different recipients selected | Separate repayments are required |
-| Unauthorized confirmation | Access is denied |
-| One allocation fails | No partial updates occur |
-| Expense changes while pending | Conflicts are detected and resolved before confirmation |
-| Opposite-direction obligations | Both directions remain separately visible |
+| Scenario                       | Expected Result                                         |
+| ------------------------------ | ------------------------------------------------------- |
+| $50 owed in two groups         | One $100 repayment can be created                       |
+| $50 owed in three groups       | One $150 repayment can be created                       |
+| Only one group selected        | Only that group's obligation is included                |
+| $70 paid towards $100          | $30 remains after confirmation                          |
+| Sender marks repayment as sent | Status becomes Pending Confirmation                     |
+| Recipient confirms             | All selected allocations are applied                    |
+| Recipient rejects              | Outstanding balances remain unchanged                   |
+| Sender cancels                 | Outstanding balances remain unchanged                   |
+| Recipient confirms twice       | Repayment is applied only once                          |
+| Pending debt selected again    | Duplicate allocation is prevented                       |
+| Different currencies selected  | Combined repayment is prevented                         |
+| Different recipients selected  | Separate repayments are required                        |
+| Unauthorized confirmation      | Access is denied                                        |
+| One allocation fails           | No partial updates occur                                |
+| Expense changes while pending  | Conflicts are detected and resolved before confirmation |
+| Opposite-direction obligations | Both directions remain separately visible               |
 
 ## 13.4 Security Testing
 
@@ -1287,6 +1287,43 @@ Still deferred: real invitations, shared accounts, server permissions, database 
 The new split helper calculates in integer cents/basis points before converting to the existing workspace monetary representation. Existing saved records are not rewritten. This does not migrate the entire financial ledger to integer storage or add backend validation.
 
 Validation: 22 automated tests passed, TypeScript passed, and the production client build passed. Browser verification saved a $10 expense with 33.33/33.33/33.34 percent shares and a non-participating payer, verified $3.33/$3.33/$3.34 previews, refreshed, and reopened the original percentages. Known bundle-size/config-script warnings remain. Production/backend phase checkboxes remain pending.
+
+## PRD continuation — Repository audit and reversible group archiving (2026-11-29)
+
+- Added `docs/AUDIT.md` with observed architecture, visible PRD requirement statuses, evidence, and prioritized gaps. The audit notes that the supplied PRD ends mid-sentence in FR-06 and does not infer the missing requirements.
+- Reviewed the current source and tests. Created local branches `backup/main-before-prd-work` and `manus/prd-work`; the shallow clone contains only the current `main` commit, so prior commit history was not reviewable.
+- Added local-demo group archive/restore state. Group detail warns with member-level outstanding balances before archive, confirms history is retained, and hides new-expense/invitation actions for archived groups. Archived groups remain visible in the group list and can be restored. No expense or settlement records are removed.
+- Added automated tests proving archive/restore preserves expense and settlement history.
+
+Validation: 36 tests passed; `pnpm check` passed; `pnpm build` passed. Existing Vite config-script and bundle-size warnings remain. App/browser runtime checks and live database/auth flows were not run because platform/database credentials are not configured. Server-backed domain storage, cross-user authorization, real shared invitations, and real two-way repayment confirmation remain the highest-priority production gaps. Changes are local to the development branch and have not been pushed.
+
+## Phase 0 completion — Repository review (2026-11-29)
+
+- Fetched the full public history and reviewed the recent project commits. The checked-out main tip remains preserved on `backup/main-before-prd-work`; development is isolated on `manus/prd-work`.
+- Documented configuration names in `docs/AUDIT.md`. Runtime values for `DATABASE_URL`, OAuth, and platform APIs are absent here; server-backed and authenticated integration checks remain blocked.
+- Started the existing app locally and verified `/api/health` and `/` both returned HTTP 200. OAuth logged a missing-configuration warning as expected.
+- Scanned 306 reachable Git blobs for common secret patterns and tracked environment/private-key paths without exposing values. No env/private-key files were tracked; the only pattern hit was a test-only placeholder fixture in `server/platform.test.ts`. This is a heuristic scan, not a guarantee against all secret formats.
+- Identified unused-dependency candidates (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `@hookform/resolvers`, `framer-motion`, `tailwindcss-animate`) and an inactive `DashboardLayout` component family not mounted by `App.tsx`. No dependencies or components were removed during the audit.
+- Completed `docs/AUDIT.md` with visible PRD coverage, migration/entity outline, implementation dependencies and compatibility risks. The product plan is to preserve React/Express/tRPC/Drizzle, add persistent domain records and authenticated APIs, then move client flows from local-only state in dependency order. The available PRD remains incomplete after the start of FR-06.
+
+Phase 0 checks are marked complete based on the review and tests above. Phase 1 database integration cannot be safely verified or applied until a development `DATABASE_URL` is configured; no production database should be guessed or modified.
+
+## Phase 1 progress — Additive relational schema (2026-11-29)
+
+- Preserved MySQL/Drizzle and the existing `users` table. Added optional profile fields to `users` rather than creating a duplicate profile table.
+- Defined the relational schema for groups, memberships, invitations, expenses, expense splits, settlement batches, allocations, status history, and notifications in `drizzle/schema.ts`. Financial values are represented as integer cents; invitation tokens are stored as hashes; unique constraints, foreign keys and query indexes are included; financial rows use restrictive delete behavior.
+- Generated additive migration `drizzle/0001_shared_workspace_domain.sql` with a throwaway local URL. The generator did not connect to a database. No migration was applied and no records were changed.
+- Existing tests, type checking, and production build passed after the schema change.
+
+Still pending: verify current database records, back up a confirmed development database, run the migration there, verify data preservation, and implement secured server-side domain procedures. `DATABASE_URL` is not set in this environment, so the live database work is blocked rather than assumed complete. The local-storage app has not yet been migrated to the new server-backed records.
+
+## Phase 1 progress — Authenticated group API foundation (2026-11-29)
+
+- Registered `groups.list` and `groups.create` as protected tRPC procedures. Listing scopes results to active memberships for the authenticated database user; creation inserts the group and owner membership in one database transaction.
+- Added server-side group name/type/format validation and explicit database-unavailable errors.
+- Added API tests for unauthenticated access and invalid input. These tests do not substitute for MySQL integration tests; the client still uses its local workspace and is not wired to these procedures.
+
+Validation: 41 tests passed; TypeScript checking and the production build passed. Database-backed behavior remains unverified until an isolated development MySQL database is configured.
 
 ## Demo milestone — Person balances, combined repayments and inbox (2026-11-29)
 

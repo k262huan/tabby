@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateSplit, decimalUnits } from "../client/src/lib/splits";
 import { calculateMemberNet, seedWorkspace } from "../client/src/lib/tabby";
+import { calculatePersistentSplits } from "./expenseSplits";
 
 describe("expense splitting", () => {
   it("allocates percentage remainders deterministically without losing cents", () => {
@@ -90,5 +91,62 @@ describe("expense splitting", () => {
       liam: -3.33,
       zoe: -3.34,
     });
+  });
+
+  it("validates and allocates persistent splits using integer cents", () => {
+    expect(
+      calculatePersistentSplits(1000, [1, 2, 3], { splitType: "equal" })
+    ).toEqual([
+      { userId: 1, amountCents: 334 },
+      { userId: 2, amountCents: 333 },
+      { userId: 3, amountCents: 333 },
+    ]);
+    expect(
+      calculatePersistentSplits(1001, [1, 2], {
+        splitType: "exact",
+        exactShares: [
+          { userId: 1, amountCents: 250 },
+          { userId: 2, amountCents: 751 },
+        ],
+      })
+    ).toEqual([
+      { userId: 1, amountCents: 250 },
+      { userId: 2, amountCents: 751 },
+    ]);
+    expect(
+      calculatePersistentSplits(1000, [1, 2, 3], {
+        splitType: "percentage",
+        percentageShares: [
+          { userId: 1, basisPoints: 3333 },
+          { userId: 2, basisPoints: 3333 },
+          { userId: 3, basisPoints: 3334 },
+        ],
+      })
+    ).toEqual([
+      { userId: 1, amountCents: 333 },
+      { userId: 2, amountCents: 333 },
+      { userId: 3, amountCents: 334 },
+    ]);
+  });
+
+  it("rejects mismatched participants and inaccurate split totals", () => {
+    expect(() =>
+      calculatePersistentSplits(100, [1, 2], {
+        splitType: "exact",
+        exactShares: [{ userId: 1, amountCents: 100 }],
+      })
+    ).toThrow();
+    expect(() =>
+      calculatePersistentSplits(100, [1, 2], {
+        splitType: "percentage",
+        percentageShares: [
+          { userId: 1, basisPoints: 5000 },
+          { userId: 2, basisPoints: 4000 },
+        ],
+      })
+    ).toThrow();
+    expect(() =>
+      calculatePersistentSplits(0, [1], { splitType: "equal" })
+    ).toThrow();
   });
 });

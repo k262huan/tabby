@@ -109,7 +109,7 @@ export default function PersonBalances({
           <h1>Balances</h1>
           <p className="lede">Suggested repayments across your groups · CAD</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 balance-header-actions">
           <button className="button button-outline" onClick={onNotifications}>
             Notifications (
             {workspace.notifications?.filter(item => !item.read).length ?? 0})
@@ -166,6 +166,15 @@ export default function PersonBalances({
           const incoming = debts.filter(
             item => item.toId === CURRENT_MEMBER_ID && item.fromId === id
           );
+          const outgoingCents = outgoing.reduce(
+            (sum, item) => sum + item.cents,
+            0
+          );
+          const incomingCents = incoming.reduce(
+            (sum, item) => sum + item.cents,
+            0
+          );
+          const netCents = outgoingCents - incomingCents;
           return (
             <article className="panel person-balance-card" key={id}>
               <div className="person-card-heading">
@@ -311,7 +320,7 @@ export default function PersonBalances({
             }
           }}
         >
-          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogContent className="repayment-dialog">
             <DialogHeader>
               <DialogTitle>Repay {name(recipient)}</DialogTitle>
               <DialogDescription>
@@ -320,7 +329,7 @@ export default function PersonBalances({
               </DialogDescription>
             </DialogHeader>
             <button
-              className="button button-outline"
+              className="button button-outline repayment-select-all"
               onClick={() =>
                 setAmounts(
                   Object.fromEntries(
@@ -336,13 +345,12 @@ export default function PersonBalances({
             >
               Select all available
             </button>
-            <div className="form-stack">
+            <div className="form-stack repayment-group-list">
               {selectedDebts.map(item => (
                 <div key={item.groupId} className="border-b pb-3">
                   <label className="repayment-group-toggle">
                     <input
                       type="checkbox"
-                      style={{ width: 18, height: 18 }}
                       checked={item.groupId in amounts}
                       disabled={available(item) <= 0}
                       onChange={event =>
@@ -359,11 +367,11 @@ export default function PersonBalances({
                     />
                     {groupName(item.groupId)}
                   </label>
-                  <p className="field-hint">
+                  <p className="field-hint repayment-available">
                     Available: {money(available(item) / 100)}
                   </p>
                   {item.groupId in amounts && (
-                    <label>
+                    <label className="repayment-amount">
                       Amount for {groupName(item.groupId)}
                       <input
                         inputMode="decimal"
@@ -380,14 +388,17 @@ export default function PersonBalances({
                 </div>
               ))}
             </div>
-            <strong>Total: {money(total / 100)} CAD</strong>
+            <div className="repayment-total">
+              <span>Total repayment</span>
+              <strong>{money(total / 100)} CAD</strong>
+            </div>
             {error && (
               <p className="form-error" role="alert">
                 {error}
               </p>
             )}
             <button
-              className="button button-dark"
+              className="button button-dark repayment-submit"
               disabled={!Object.keys(amounts).length}
               onClick={submit}
             >

@@ -13,6 +13,8 @@ import {
   Bike,
   Shapes,
   AlertCircle,
+  Archive,
+  ArchiveRestore,
   ArrowDownLeft,
   ArrowLeft,
   ArrowRight,
@@ -62,6 +64,7 @@ import {
   newId,
   relativeDate,
   saveWorkspace,
+  setGroupArchived,
   shortDate,
   type Category,
   type Expense,
@@ -332,6 +335,10 @@ export default function Home() {
   ) {
     const group = groupById(workspace, groupId ?? "");
     if (!group) return;
+    if (group.archivedAt) {
+      notify("Archived groups are read-only for new expenses.");
+      return;
+    }
     const participantIds = group.memberIds.slice();
     setExpenseEditingId(null);
     setExpenseDraft({
@@ -796,6 +803,42 @@ export default function Home() {
               openInvite={() => {
                 setInviteGroupId(selectedGroup.id);
                 setModal("invite");
+              }}
+              onArchiveToggle={() => {
+                const groupNets = calculateMemberNet(
+                  workspace,
+                  selectedGroup.id
+                );
+                const outstanding = Object.entries(groupNets)
+                  .filter(([, amount]) => Math.abs(amount) >= 0.01)
+                  .map(
+                    ([memberId, amount]) =>
+                      `${memberById(workspace, memberId).name}: ${money(Math.abs(amount))} ${amount > 0 ? "receivable" : "owed"}`
+                  );
+                const isArchived = Boolean(selectedGroup.archivedAt);
+                const warning = outstanding.length
+                  ? `\n\nOutstanding balances remain:\n${outstanding.join("\n")}\n\nThe group history will be preserved, but new expenses will be disabled.`
+                  : "\n\nThe group history will be preserved.";
+                if (
+                  !window.confirm(
+                    isArchived
+                      ? `Restore ${selectedGroup.name} to active groups?`
+                      : `Archive ${selectedGroup.name}?${warning}`
+                  )
+                )
+                  return;
+                setWorkspace(current =>
+                  setGroupArchived(
+                    current,
+                    selectedGroup.id,
+                    isArchived ? undefined : todayValue()
+                  )
+                );
+                notify(
+                  isArchived
+                    ? "Group restored."
+                    : "Group archived; its history is preserved."
+                );
               }}
             />
           )}
@@ -1378,6 +1421,9 @@ function GroupsView({
               <div className="group-info">
                 <div className="group-name-line">
                   <h2>{group.name}</h2>
+                  {group.archivedAt && (
+                    <span className="group-archive-tag">Archived</span>
+                  )}
                   <ChevronRight size={18} />
                 </div>
                 <p>
@@ -1514,6 +1560,7 @@ function GroupDetailView({
   openNewSettlement,
   openInvite,
   openSettings,
+  onArchiveToggle,
 }: {
   workspace: Workspace;
   group: Group;
@@ -1524,6 +1571,7 @@ function GroupDetailView({
   openNewSettlement: (groupId?: string) => void;
   openInvite: () => void;
   openSettings: () => void;
+  onArchiveToggle: () => void;
 }) {
   const groupExpenses = workspace.expenses
     .filter(expense => expense.groupId === group.id)
@@ -1540,6 +1588,7 @@ function GroupDetailView({
           <p className="eyebrow">
             {group.type ?? "Other"} · {group.format ?? "ongoing"} ·{" "}
             {group.currency ?? "CAD"}
+            {group.archivedAt ? " · Archived" : ""}
           </p>
           <h1>{group.name}</h1>
           {group.archived && (
@@ -1561,14 +1610,26 @@ function GroupDetailView({
           <button className="button button-outline" onClick={openSettings}>
             <Settings2 size={16} /> Group settings
           </button>
-          <button className="button button-outline" onClick={openInvite}>
-            <Link2 size={16} /> Invite
-          </button>
-          <button
-            className="button button-dark"
-            onClick={() => openNewExpense(group.id)}
-          >
-            <Plus size={17} /> Add expense
+          {!group.archivedAt && (
+            <>
+              <button className="button button-outline" onClick={openInvite}>
+                <Link2 size={16} /> Invite
+              </button>
+              <button
+                className="button button-dark"
+                onClick={() => openNewExpense(group.id)}
+              >
+                <Plus size={17} /> Add expense
+              </button>
+            </>
+          )}
+          <button className="button button-outline" onClick={onArchiveToggle}>
+            {group.archivedAt ? (
+              <ArchiveRestore size={16} />
+            ) : (
+              <Archive size={16} />
+            )}
+            {group.archivedAt ? "Restore group" : "Archive group"}
           </button>
         </div>
       </section>
