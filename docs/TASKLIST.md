@@ -1275,3 +1275,15 @@ User-directed scope: defer Supabase and backend/account work; build interactive 
 Validation: TypeScript passed; all 16 tests passed; production client/server build passed. Browser checks created a group, added an existing and a new member, renamed the group, removed an unreferenced member, and verified persistence after reload. The build reports a client bundle-size warning; optimization remains follow-up work. Local browser test data was retained only in the localhost demo workspace.
 
 Still deferred: real invitations, shared accounts, server permissions, database persistence, group archiving, multi-currency balances, and all backend-dependent phase completion checks.
+
+## Demo milestone — Percentage expense splitting (2026-11-29)
+
+- [x] Offer Equal, Exact and Percentage split modes in the local expense editor.
+- [x] Validate selected percentages total 100%, with at most two decimal places, and show remaining/over-allocated percentages.
+- [x] Preview monetary shares and allocate rounding cents deterministically by largest fractional remainder (participant order breaks ties).
+- [x] Persist entered percentages for editing after refresh; ignore excluded participants.
+- [x] Reject fractional-cent exact shares and malformed amounts before saving new or edited expenses.
+
+The new split helper calculates in integer cents/basis points before converting to the existing workspace monetary representation. Existing saved records are not rewritten. This does not migrate the entire financial ledger to integer storage or add backend validation.
+
+Validation: 22 automated tests passed, TypeScript passed, and the production client build passed. Browser verification saved a $10 expense with 33.33/33.33/33.34 percent shares and a non-participating payer, verified $3.33/$3.33/$3.34 previews, refreshed, and reopened the original percentages. Known bundle-size/config-script warnings remain. Production/backend phase checkboxes remain pending.

@@ -5,7 +5,7 @@ export type Category =
   | "shopping"
   | "entertainment";
 
-export type SplitType = "equal" | "custom";
+export type SplitType = "equal" | "custom" | "percentage";
 
 export type Member = {
   id: string;
@@ -43,6 +43,7 @@ export type Expense = {
   shares: Record<string, number>;
   category: Category;
   splitType: SplitType;
+  percentages?: Record<string, number>;
 };
 
 export type Settlement = {

@@ -1,3 +1,4 @@
+import { calculateSplit, decimalUnits } from "@/lib/splits";
 import GroupEditor from "@/components/GroupEditor";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
@@ -41,7 +42,6 @@ import {
   activeBalances,
   personalBalances,
   inviteLink,
-  buildEqualShares,
   calculateMemberNet,
   categoryColors,
   categoryLabels,
@@ -54,7 +54,6 @@ import {
   newId,
   relativeDate,
   saveWorkspace,
-  sharesTotal,
   shortDate,
   type Category,
   type Expense,
@@ -83,6 +82,7 @@ type ExpenseDraft = {
   category: Category;
   splitType: SplitType;
   customShares: Record<string, string>;
+  percentages: Record<string, string>;
 };
 
 type SettlementDraft = {
@@ -319,6 +319,7 @@ export default function Home() {
       category: "food",
       splitType: "equal",
       customShares: Object.fromEntries(participantIds.map(id => [id, ""])),
+      percentages: {},
     });
     setFormError("");
     setModal("expense");
@@ -335,6 +336,7 @@ export default function Home() {
       participantIds: expense.participantIds,
       category: expense.category,
       splitType: expense.splitType,
+      percentages: Object.fromEntries(Object.entries(expense.percentages ?? {}).map(([id, value]) => [id, String(value)])),
       customShares: Object.fromEntries(
         Object.entries(expense.shares).map(([id, value]) => [
           id,
@@ -367,47 +369,25 @@ export default function Home() {
       return setFormError("Select at least one participant.");
 
     let shares: Record<string, number>;
-    if (expenseDraft.splitType === "equal") {
-      shares = buildEqualShares(total, expenseDraft.participantIds);
-    } else {
-      const rawShares = expenseDraft.participantIds.map(
-        id => expenseDraft.customShares[id]?.trim() ?? ""
-      );
-      if (
-        rawShares.some(
-          value => !value || !Number.isFinite(Number.parseFloat(value))
-        )
-      ) {
-        return setFormError("Enter a valid amount for every participant.");
-      }
-      shares = Object.fromEntries(
-        expenseDraft.participantIds.map(id => [
-          id,
-          Number.parseFloat(expenseDraft.customShares[id] ?? "0") || 0,
-        ])
-      );
-      if (
-        Math.abs(sharesTotal(shares) - Math.round(total * 100) / 100) > 0.001
-      ) {
-        return setFormError(
-          `Custom shares total ${money(sharesTotal(shares))}; they need to equal ${money(total)}.`
-        );
-      }
-      if (Object.values(shares).some(value => value < 0))
-        return setFormError("Shares cannot be negative.");
+    try {
+      shares = calculateSplit(expenseDraft.total, expenseDraft.participantIds, expenseDraft.splitType,
+        expenseDraft.splitType === "percentage" ? expenseDraft.percentages : expenseDraft.customShares);
+    } catch (error) {
+      return setFormError(error instanceof Error ? error.message : "Check your split amounts.");
     }
 
     const nextExpense: Expense = {
       id: expenseEditingId ?? newId("expense"),
       groupId: expenseDraft.groupId,
       description: expenseDraft.description.trim(),
-      amount: Math.round(total * 100) / 100,
+      amount: decimalUnits(expenseDraft.total) / 100,
       date: expenseDraft.date,
       payerId: expenseDraft.payerId,
       participantIds: expenseDraft.participantIds,
       shares,
       category: expenseDraft.category,
       splitType: expenseDraft.splitType,
+      percentages: expenseDraft.splitType === "percentage" ? Object.fromEntries(expenseDraft.participantIds.map(id => [id, decimalUnits(expenseDraft.percentages[id]) / 100])) : undefined,
     };
     setWorkspace(current => ({
       ...current,
@@ -1843,18 +1823,21 @@ function ExpenseModal({
 }) {
   const group = groupById(workspace, draft.groupId);
   const members = group?.memberIds.map(id => memberById(workspace, id)) ?? [];
-  const total = Number.parseFloat(draft.total) || 0;
-  const equalShares = draft.participantIds.length
-    ? buildEqualShares(total, draft.participantIds)
-    : {};
-  const customTotal = sharesTotal(
-    Object.fromEntries(
-      draft.participantIds.map(id => [
-        id,
-        Number.parseFloat(draft.customShares[id] ?? "0") || 0,
-      ])
-    )
-  );
+  const total = Number(draft.total) || 0;
+  let preview: Record<string, number> = {};
+  let splitError = "";
+  try {
+    preview = calculateSplit(draft.total, draft.participantIds, draft.splitType,
+      draft.splitType === "percentage" ? draft.percentages : draft.customShares);
+  } catch (error) {
+    splitError = error instanceof Error ? error.message : "Check your split.";
+  }
+  const percentageTotal = draft.participantIds.reduce((sum, id) => {
+    try { return sum + decimalUnits(draft.percentages[id] ?? ""); } catch { return sum; }
+  }, 0) / 100;
+  const customTotal = draft.participantIds.reduce((sum, id) => {
+    try { return sum + decimalUnits(draft.customShares[id] ?? ""); } catch { return sum; }
+  }, 0) / 100;
   function update(next: Partial<ExpenseDraft>) {
     setDraft(current => (current ? { ...current, ...next } : current));
   }
@@ -1866,6 +1849,7 @@ function ExpenseModal({
         participantIds: next.memberIds,
         payerId: next.memberIds[0],
         customShares: Object.fromEntries(next.memberIds.map(id => [id, ""])),
+        percentages: {},
       });
   }
   function toggleParticipant(id: string) {
@@ -1875,6 +1859,7 @@ function ExpenseModal({
     update({
       participantIds,
       customShares: { ...draft.customShares, [id]: "" },
+      percentages: { ...draft.percentages, [id]: "" },
     });
   }
   return (
@@ -1995,7 +1980,7 @@ function ExpenseModal({
               <small>
                 {draft.splitType === "equal"
                   ? "Everyone pays an equal share."
-                  : "Set an exact amount for each person."}
+                  : draft.splitType === "percentage" ? "Assign percentages that total 100%." : "Set an exact amount for each person."}
               </small>
             </div>
             <div className="segmented">
@@ -2009,17 +1994,15 @@ function ExpenseModal({
                 className={draft.splitType === "custom" ? "active" : ""}
                 onClick={() => update({ splitType: "custom" })}
               >
-                Custom
+                Exact
               </button>
+              <button className={draft.splitType === "percentage" ? "active" : ""} onClick={() => update({ splitType: "percentage" })}>Percentage</button>
             </div>
           </div>
           <div className="share-list">
             {draft.participantIds.map(id => {
               const member = memberById(workspace, id);
-              const share =
-                draft.splitType === "equal"
-                  ? (equalShares[id] ?? 0)
-                  : Number.parseFloat(draft.customShares[id] ?? "0") || 0;
+              const share = preview[id] ?? 0;
               return (
                 <div className="share-row" key={id}>
                   <div className="person">
@@ -2033,22 +2016,24 @@ function ExpenseModal({
                       {id === CURRENT_MEMBER_ID ? "You" : member.name}
                     </span>
                   </div>
-                  {draft.splitType === "custom" ? (
+                  {draft.splitType !== "equal" ? (
                     <div className="share-input">
-                      <span>$</span>
+                      <span>{draft.splitType === "percentage" ? "%" : "$"}</span>
                       <input
+                        aria-label={`${member.name} ${draft.splitType === "percentage" ? "percentage" : "exact amount"}`}
                         inputMode="decimal"
-                        value={draft.customShares[id] ?? ""}
+                        value={(draft.splitType === "percentage" ? draft.percentages : draft.customShares)[id] ?? ""}
                         onChange={event =>
                           update({
-                            customShares: {
-                              ...draft.customShares,
+                            [draft.splitType === "percentage" ? "percentages" : "customShares"]: {
+                              ...(draft.splitType === "percentage" ? draft.percentages : draft.customShares),
                               [id]: event.target.value,
                             },
                           })
                         }
                         placeholder="0.00"
                       />
+                      {draft.splitType === "percentage" && <strong>{splitError ? "—" : money(share)}</strong>}
                     </div>
                   ) : (
                     <strong>{money(share)}</strong>
@@ -2058,14 +2043,15 @@ function ExpenseModal({
             })}
           </div>
           <div
-            className={`split-total ${draft.splitType === "custom" && Math.abs(customTotal - total) > 0.001 ? "split-invalid" : ""}`}
+            className={`split-total ${Boolean(splitError) ? "split-invalid" : ""}`}
           >
             <span>Allocated</span>
             <strong>
-              {money(draft.splitType === "equal" ? total : customTotal)}{" "}
-              <small>/ {money(total || 0)}</small>
+              {draft.splitType === "percentage" ? `${percentageTotal.toFixed(2)}% / 100%` : `${money(draft.splitType === "equal" ? total : customTotal)} / ${money(total)}`}
             </strong>
           </div>
+          {draft.splitType === "percentage" && <p className="field-hint" aria-live="polite">{percentageTotal > 100 ? `${(percentageTotal - 100).toFixed(2)}% over allocated` : `${(100 - percentageTotal).toFixed(2)}% remaining`}. Rounding cents go to the largest fractional shares.</p>}
+          {splitError && draft.total && <p role="alert" className="field-hint">{splitError}</p>}
         </div>
         <label>
           Category
@@ -2095,7 +2081,7 @@ function ExpenseModal({
             <button className="button button-outline" onClick={onClose}>
               Cancel
             </button>
-            <button className="button button-dark" onClick={onSave}>
+            <button className="button button-dark" onClick={onSave} disabled={Boolean(splitError)}>
               {editingId ? "Save changes" : "Add expense"}{" "}
               <ArrowRight size={16} />
             </button>
