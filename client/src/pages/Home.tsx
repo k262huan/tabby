@@ -1,3 +1,5 @@
+import NotificationInbox from "@/components/NotificationInbox";
+import PersonBalances from "@/components/PersonBalances";
 import { calculateSplit, decimalUnits } from "@/lib/splits";
 import GroupEditor from "@/components/GroupEditor";
 import { useEffect, useMemo, useState } from "react";
@@ -64,6 +66,8 @@ import {
 } from "@/lib/tabby";
 
 type ViewKey =
+  | "notifications"
+  | "balances"
   | "dashboard"
   | "groups"
   | "group"
@@ -109,6 +113,7 @@ const navItems: {
 }[] = [
   { key: "dashboard", label: "Overview", icon: LayoutDashboard },
   { key: "groups", label: "My groups", icon: Users },
+  { key: "balances", label: "Balances", icon: Wallet },
   { key: "history", label: "History", icon: ReceiptText },
   { key: "settlements", label: "Settlements", icon: ArrowLeft },
 ];
@@ -118,6 +123,8 @@ function todayValue() {
 }
 
 function viewFromPath(path: string): ViewKey {
+  if (path.startsWith("/notifications")) return "notifications";
+  if (path.startsWith("/balances")) return "balances";
   if (path.startsWith("/groups")) return "groups";
   if (path.startsWith("/group/")) return "group";
   if (path.startsWith("/join/")) return "groups";
@@ -281,6 +288,14 @@ export default function Home() {
   }
 
   function go(view: ViewKey, groupId?: string) {
+    if (view === "notifications") {
+      setLocation("/notifications");
+      setModal(null);
+    }
+    if (view === "balances") {
+      setLocation("/balances");
+      setModal(null);
+    }
     if (view === "dashboard") setLocation("/");
     if (view === "groups") setLocation("/groups");
     if (view === "history") setLocation("/history");
@@ -336,7 +351,12 @@ export default function Home() {
       participantIds: expense.participantIds,
       category: expense.category,
       splitType: expense.splitType,
-      percentages: Object.fromEntries(Object.entries(expense.percentages ?? {}).map(([id, value]) => [id, String(value)])),
+      percentages: Object.fromEntries(
+        Object.entries(expense.percentages ?? {}).map(([id, value]) => [
+          id,
+          String(value),
+        ])
+      ),
       customShares: Object.fromEntries(
         Object.entries(expense.shares).map(([id, value]) => [
           id,
@@ -370,10 +390,18 @@ export default function Home() {
 
     let shares: Record<string, number>;
     try {
-      shares = calculateSplit(expenseDraft.total, expenseDraft.participantIds, expenseDraft.splitType,
-        expenseDraft.splitType === "percentage" ? expenseDraft.percentages : expenseDraft.customShares);
+      shares = calculateSplit(
+        expenseDraft.total,
+        expenseDraft.participantIds,
+        expenseDraft.splitType,
+        expenseDraft.splitType === "percentage"
+          ? expenseDraft.percentages
+          : expenseDraft.customShares
+      );
     } catch (error) {
-      return setFormError(error instanceof Error ? error.message : "Check your split amounts.");
+      return setFormError(
+        error instanceof Error ? error.message : "Check your split amounts."
+      );
     }
 
     const nextExpense: Expense = {
@@ -387,7 +415,15 @@ export default function Home() {
       shares,
       category: expenseDraft.category,
       splitType: expenseDraft.splitType,
-      percentages: expenseDraft.splitType === "percentage" ? Object.fromEntries(expenseDraft.participantIds.map(id => [id, decimalUnits(expenseDraft.percentages[id]) / 100])) : undefined,
+      percentages:
+        expenseDraft.splitType === "percentage"
+          ? Object.fromEntries(
+              expenseDraft.participantIds.map(id => [
+                id,
+                decimalUnits(expenseDraft.percentages[id]) / 100,
+              ])
+            )
+          : undefined,
     };
     setWorkspace(current => ({
       ...current,
@@ -463,7 +499,9 @@ export default function Home() {
     try {
       await navigator.clipboard.writeText(link);
     } catch {
-      notify("Could not copy the link. Open Invite and copy the displayed link manually.");
+      notify(
+        "Could not copy the link. Open Invite and copy the displayed link manually."
+      );
       return;
     }
     notify("Invite link copied to your clipboard.");
@@ -478,7 +516,9 @@ export default function Home() {
         code.includes(item.inviteCode)
     );
     if (!group)
-      return setFormError("No group with that code is saved in this browser. Joining groups from other devices is not supported yet.");
+      return setFormError(
+        "No group with that code is saved in this browser. Joining groups from other devices is not supported yet."
+      );
     if (group.memberIds.includes(CURRENT_MEMBER_ID)) {
       notify("You are already a member of this group.");
     } else {
@@ -568,7 +608,8 @@ export default function Home() {
                 <span>{item.label}</span>
                 {item.key === "settlements" && owedToYou + youOwe > 0 ? (
                   <span className="nav-count">
-                    {workspace.settlements.length}
+                    {workspace.settlements.filter(item => !item.batchId)
+                      .length + (workspace.repaymentBatches?.length ?? 0)}
                   </span>
                 ) : null}
               </button>
@@ -588,9 +629,7 @@ export default function Home() {
             <span className="sync-dot" />
             <div>
               <strong>
-                {isAuthenticated
-                  ? "Saved on this device"
-                  : "Demo workspace"}
+                {isAuthenticated ? "Saved on this device" : "Demo workspace"}
               </strong>
               <small>
                 {isAuthenticated
@@ -642,7 +681,9 @@ export default function Home() {
                   ? "Overview"
                   : activeView === "profile"
                     ? "Profile & settings"
-                    : navItems.find(item => item.key === activeView)?.label}
+                    : activeView === "notifications"
+                      ? "Notifications"
+                      : navItems.find(item => item.key === activeView)?.label}
             </strong>
           </div>
           <div className="topbar-actions">
@@ -662,7 +703,8 @@ export default function Home() {
             <div>
               <strong>You're exploring a demo workspace.</strong>
               <span>
-                Sign in for a separate local workspace. Data stays in this browser.
+                Sign in for a separate local workspace. Data stays in this
+                browser.
               </span>
             </div>
             <button
@@ -675,6 +717,21 @@ export default function Home() {
         )}
 
         <div className="page-wrap">
+          {activeView === "notifications" && (
+            <NotificationInbox
+              workspace={workspace}
+              onChange={setWorkspace}
+              onBalances={() => go("balances")}
+            />
+          )}
+          {activeView === "balances" && (
+            <PersonBalances
+              workspace={workspace}
+              onChange={setWorkspace}
+              onHistory={() => go("settlements")}
+              onNotifications={() => go("notifications")}
+            />
+          )}
           {activeView === "dashboard" && (
             <DashboardView
               workspace={workspace}
@@ -712,7 +769,10 @@ export default function Home() {
             <GroupDetailView
               workspace={workspace}
               group={selectedGroup}
-              openSettings={() => { setEditingGroup(selectedGroup); setModal("group"); }}
+              openSettings={() => {
+                setEditingGroup(selectedGroup);
+                setModal("group");
+              }}
               nets={nets}
               go={go}
               openNewExpense={openNewExpense}
@@ -739,6 +799,7 @@ export default function Home() {
               workspace={workspace}
               nets={nets}
               openNewSettlement={openNewSettlement}
+              onBalances={() => go("balances")}
             />
           )}
           {activeView === "profile" && (
@@ -803,11 +864,19 @@ export default function Home() {
             setWorkspace(current => ({
               ...current,
               members: [...current.members, ...newMembers],
-              groups: editingGroup ? current.groups.map(item => item.id === group.id ? group : item) : [group, ...current.groups],
+              groups: editingGroup
+                ? current.groups.map(item =>
+                    item.id === group.id ? group : item
+                  )
+                : [group, ...current.groups],
             }));
             closeModal();
             go("group", group.id);
-            notify(editingGroup ? "Group updated on this device." : "Demo group created.");
+            notify(
+              editingGroup
+                ? "Group updated on this device."
+                : "Demo group created."
+            );
           }}
         />
       )}
@@ -898,7 +967,9 @@ function DashboardView({
   const groupExpenses = selectedGroup
     ? recentExpenses.filter(expense => expense.groupId === selectedGroup.id)
     : [];
-  const focusNet = selectedGroup ? (calculateMemberNet(workspace, selectedGroup.id)[CURRENT_MEMBER_ID] ?? 0) : 0;
+  const focusNet = selectedGroup
+    ? (calculateMemberNet(workspace, selectedGroup.id)[CURRENT_MEMBER_ID] ?? 0)
+    : 0;
   const dashboardDate = new Intl.DateTimeFormat("en-CA", {
     weekday: "long",
     month: "long",
@@ -1297,7 +1368,10 @@ function GroupDetailView({
       <section className="group-hero">
         <div className="hero-emoji">{group.emoji}</div>
         <div className="hero-copy">
-          <p className="eyebrow">{group.type ?? "Other"} · {group.format ?? "ongoing"} · {group.currency ?? "CAD"}</p>
+          <p className="eyebrow">
+            {group.type ?? "Other"} · {group.format ?? "ongoing"} ·{" "}
+            {group.currency ?? "CAD"}
+          </p>
           <h1>{group.name}</h1>
           {group.description && <p>{group.description}</p>}
           <p>
@@ -1306,7 +1380,9 @@ function GroupDetailView({
           </p>
         </div>
         <div className="hero-actions">
-          <button className="button button-outline" onClick={openSettings}><Settings2 size={16} /> Group settings</button>
+          <button className="button button-outline" onClick={openSettings}>
+            <Settings2 size={16} /> Group settings
+          </button>
           <button className="button button-outline" onClick={openInvite}>
             <Link2 size={16} /> Invite
           </button>
@@ -1382,7 +1458,11 @@ function GroupDetailView({
               <p className="eyebrow">People</p>
               <h2>{group.memberIds.length} members</h2>
             </div>
-            <button className="icon-button" onClick={openSettings} aria-label="Manage members">
+            <button
+              className="icon-button"
+              onClick={openSettings}
+              aria-label="Manage members"
+            >
               <Plus size={17} />
             </button>
           </div>
@@ -1431,6 +1511,20 @@ function GroupDetailView({
             detailed
           />
         ))}
+      </section>
+      <section className="panel p-6 mt-4">
+        <h2>Repayments in this group</h2>
+        {workspace.settlements
+          .filter(item => item.groupId === group.id)
+          .map(item => (
+            <p key={item.id}>
+              {memberById(workspace, item.fromId).name} →{" "}
+              {memberById(workspace, item.toId).name}: {money(item.amount)} ·{" "}
+              {item.batchId
+                ? "Combined repayment allocation (simulated)"
+                : "Recorded repayment"}
+            </p>
+          ))}
       </section>
     </>
   );
@@ -1586,14 +1680,16 @@ function SettlementsView({
   workspace,
   nets,
   openNewSettlement,
+  onBalances,
 }: {
+  onBalances: () => void;
   workspace: Workspace;
   nets: Record<string, number>;
   openNewSettlement: (groupId?: string) => void;
 }) {
-  const repayments = [...workspace.settlements].sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
+  const repayments = workspace.settlements
+    .filter(item => !item.batchId)
+    .sort((a, b) => b.date.localeCompare(a.date));
   return (
     <>
       <section className="page-heading">
@@ -1633,7 +1729,12 @@ function SettlementsView({
         </div>
         <div className="settlement-stat">
           <span>Repayments logged</span>
-          <strong>{repayments.length}</strong>
+          <strong>
+            {repayments.length +
+              (workspace.repaymentBatches?.filter(
+                item => item.status === "confirmed"
+              ).length ?? 0)}
+          </strong>
           <small>Nothing is double-counted</small>
         </div>
       </section>
@@ -1644,6 +1745,15 @@ function SettlementsView({
             <h2>Recent settlements</h2>
           </div>
           <SlidersHorizontal size={17} className="muted-icon" />
+        </div>
+        <div className="p-4">
+          <p>
+            {workspace.repaymentBatches?.length ?? 0} combined requests (listed
+            once per repayment)
+          </p>
+          <button className="button button-outline" onClick={onBalances}>
+            View combined repayments
+          </button>
         </div>
         {repayments.length ? (
           repayments.map(settlement => {
@@ -1675,7 +1785,7 @@ function SettlementsView({
           })
         ) : (
           <EmptyState
-            title="No repayments yet"
+            title="No individual repayments yet"
             body="When someone pays their share, record it here."
           />
         )}
@@ -1727,9 +1837,7 @@ function ProfileView({
                 size="lg"
               />
             </div>
-            <span className="profile-edit-label">
-              Profile initials
-            </span>
+            <span className="profile-edit-label">Profile initials</span>
           </div>
           <div className="profile-card-body">
             <h2>{workspace.profile.name}</h2>
@@ -1780,7 +1888,9 @@ function ProfileView({
         <div>
           <p className="eyebrow">Account access</p>
           <h2>
-            {isAuthenticated ? "Your account is connected" : "Sign in for a local workspace"}
+            {isAuthenticated
+              ? "Your account is connected"
+              : "Sign in for a local workspace"}
           </h2>
           <p>
             {isAuthenticated
@@ -1827,17 +1937,31 @@ function ExpenseModal({
   let preview: Record<string, number> = {};
   let splitError = "";
   try {
-    preview = calculateSplit(draft.total, draft.participantIds, draft.splitType,
-      draft.splitType === "percentage" ? draft.percentages : draft.customShares);
+    preview = calculateSplit(
+      draft.total,
+      draft.participantIds,
+      draft.splitType,
+      draft.splitType === "percentage" ? draft.percentages : draft.customShares
+    );
   } catch (error) {
     splitError = error instanceof Error ? error.message : "Check your split.";
   }
-  const percentageTotal = draft.participantIds.reduce((sum, id) => {
-    try { return sum + decimalUnits(draft.percentages[id] ?? ""); } catch { return sum; }
-  }, 0) / 100;
-  const customTotal = draft.participantIds.reduce((sum, id) => {
-    try { return sum + decimalUnits(draft.customShares[id] ?? ""); } catch { return sum; }
-  }, 0) / 100;
+  const percentageTotal =
+    draft.participantIds.reduce((sum, id) => {
+      try {
+        return sum + decimalUnits(draft.percentages[id] ?? "");
+      } catch {
+        return sum;
+      }
+    }, 0) / 100;
+  const customTotal =
+    draft.participantIds.reduce((sum, id) => {
+      try {
+        return sum + decimalUnits(draft.customShares[id] ?? "");
+      } catch {
+        return sum;
+      }
+    }, 0) / 100;
   function update(next: Partial<ExpenseDraft>) {
     setDraft(current => (current ? { ...current, ...next } : current));
   }
@@ -1980,7 +2104,9 @@ function ExpenseModal({
               <small>
                 {draft.splitType === "equal"
                   ? "Everyone pays an equal share."
-                  : draft.splitType === "percentage" ? "Assign percentages that total 100%." : "Set an exact amount for each person."}
+                  : draft.splitType === "percentage"
+                    ? "Assign percentages that total 100%."
+                    : "Set an exact amount for each person."}
               </small>
             </div>
             <div className="segmented">
@@ -1996,7 +2122,12 @@ function ExpenseModal({
               >
                 Exact
               </button>
-              <button className={draft.splitType === "percentage" ? "active" : ""} onClick={() => update({ splitType: "percentage" })}>Percentage</button>
+              <button
+                className={draft.splitType === "percentage" ? "active" : ""}
+                onClick={() => update({ splitType: "percentage" })}
+              >
+                Percentage
+              </button>
             </div>
           </div>
           <div className="share-list">
@@ -2018,22 +2149,34 @@ function ExpenseModal({
                   </div>
                   {draft.splitType !== "equal" ? (
                     <div className="share-input">
-                      <span>{draft.splitType === "percentage" ? "%" : "$"}</span>
+                      <span>
+                        {draft.splitType === "percentage" ? "%" : "$"}
+                      </span>
                       <input
                         aria-label={`${member.name} ${draft.splitType === "percentage" ? "percentage" : "exact amount"}`}
                         inputMode="decimal"
-                        value={(draft.splitType === "percentage" ? draft.percentages : draft.customShares)[id] ?? ""}
+                        value={
+                          (draft.splitType === "percentage"
+                            ? draft.percentages
+                            : draft.customShares)[id] ?? ""
+                        }
                         onChange={event =>
                           update({
-                            [draft.splitType === "percentage" ? "percentages" : "customShares"]: {
-                              ...(draft.splitType === "percentage" ? draft.percentages : draft.customShares),
+                            [draft.splitType === "percentage"
+                              ? "percentages"
+                              : "customShares"]: {
+                              ...(draft.splitType === "percentage"
+                                ? draft.percentages
+                                : draft.customShares),
                               [id]: event.target.value,
                             },
                           })
                         }
                         placeholder="0.00"
                       />
-                      {draft.splitType === "percentage" && <strong>{splitError ? "—" : money(share)}</strong>}
+                      {draft.splitType === "percentage" && (
+                        <strong>{splitError ? "—" : money(share)}</strong>
+                      )}
                     </div>
                   ) : (
                     <strong>{money(share)}</strong>
@@ -2047,11 +2190,24 @@ function ExpenseModal({
           >
             <span>Allocated</span>
             <strong>
-              {draft.splitType === "percentage" ? `${percentageTotal.toFixed(2)}% / 100%` : `${money(draft.splitType === "equal" ? total : customTotal)} / ${money(total)}`}
+              {draft.splitType === "percentage"
+                ? `${percentageTotal.toFixed(2)}% / 100%`
+                : `${money(draft.splitType === "equal" ? total : customTotal)} / ${money(total)}`}
             </strong>
           </div>
-          {draft.splitType === "percentage" && <p className="field-hint" aria-live="polite">{percentageTotal > 100 ? `${(percentageTotal - 100).toFixed(2)}% over allocated` : `${(100 - percentageTotal).toFixed(2)}% remaining`}. Rounding cents go to the largest fractional shares.</p>}
-          {splitError && draft.total && <p role="alert" className="field-hint">{splitError}</p>}
+          {draft.splitType === "percentage" && (
+            <p className="field-hint" aria-live="polite">
+              {percentageTotal > 100
+                ? `${(percentageTotal - 100).toFixed(2)}% over allocated`
+                : `${(100 - percentageTotal).toFixed(2)}% remaining`}
+              . Rounding cents go to the largest fractional shares.
+            </p>
+          )}
+          {splitError && draft.total && (
+            <p role="alert" className="field-hint">
+              {splitError}
+            </p>
+          )}
         </div>
         <label>
           Category
@@ -2081,7 +2237,11 @@ function ExpenseModal({
             <button className="button button-outline" onClick={onClose}>
               Cancel
             </button>
-            <button className="button button-dark" onClick={onSave} disabled={Boolean(splitError)}>
+            <button
+              className="button button-dark"
+              onClick={onSave}
+              disabled={Boolean(splitError)}
+            >
               {editingId ? "Save changes" : "Add expense"}{" "}
               <ArrowRight size={16} />
             </button>
@@ -2242,7 +2402,10 @@ function InviteModal({
           <Link2 size={24} />
         </div>
         <strong>Share the good stuff, not a spreadsheet.</strong>
-        <p>This link opens a group already saved in this browser. Shared invitations require cloud storage.</p>
+        <p>
+          This link opens a group already saved in this browser. Shared
+          invitations require cloud storage.
+        </p>
       </div>
       <div className="copy-field">
         <span>{invite}</span>

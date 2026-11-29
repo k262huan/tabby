@@ -10,6 +10,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/notifications" component={Home} />
+      <Route path="/balances" component={Home} />
       <Route path="/groups" component={Home} />
       <Route path="/group/:id" component={Home} />
       <Route path="/join/:code" component={Home} />

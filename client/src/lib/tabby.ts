@@ -16,8 +16,17 @@ export type Member = {
   isCurrent?: boolean;
 };
 
-export const groupTypes = ["Trip", "Friends", "Siblings", "Family", "Roommates", "Colleagues", "Event", "Other"] as const;
-export type GroupType = typeof groupTypes[number];
+export const groupTypes = [
+  "Trip",
+  "Friends",
+  "Siblings",
+  "Family",
+  "Roommates",
+  "Colleagues",
+  "Event",
+  "Other",
+] as const;
+export type GroupType = (typeof groupTypes)[number];
 
 export type Group = {
   id: string;
@@ -46,7 +55,18 @@ export type Expense = {
   percentages?: Record<string, number>;
 };
 
+export type RepaymentBatch = {
+  id: string;
+  fromId: string;
+  toId: string;
+  currency: "CAD";
+  allocations: { groupId: string; cents: number }[];
+  status: "pending" | "confirmed" | "cancelled" | "rejected";
+  date: string;
+};
+
 export type Settlement = {
+  batchId?: string;
   id: string;
   groupId: string;
   fromId: string;
@@ -66,6 +86,14 @@ export type Workspace = {
   groups: Group[];
   expenses: Expense[];
   settlements: Settlement[];
+  repaymentBatches?: RepaymentBatch[];
+  notifications?: {
+    id: string;
+    batchId: string;
+    recipientId: string;
+    message: string;
+    read: boolean;
+  }[];
 };
 
 export const CURRENT_MEMBER_ID = "you";
@@ -358,11 +386,17 @@ export function loadWorkspace(
         const workspace = JSON.parse(stored) as Workspace;
         // Add the deployment-demo group without replacing saved expenses or profiles.
         if (!workspace.groups.some(group => group.id === "roomies")) {
-          const roomies = seedWorkspace.groups.find(group => group.id === "roomies")!;
+          const roomies = seedWorkspace.groups.find(
+            group => group.id === "roomies"
+          )!;
           workspace.groups.unshift(structuredClone(roomies));
           for (const id of roomies.memberIds) {
             if (!workspace.members.some(member => member.id === id)) {
-              workspace.members.push(structuredClone(seedWorkspace.members.find(member => member.id === id)!));
+              workspace.members.push(
+                structuredClone(
+                  seedWorkspace.members.find(member => member.id === id)!
+                )
+              );
             }
           }
         }
@@ -399,11 +433,16 @@ export function newId(prefix: string) {
 }
 
 // Keep obligations in independent groups separate instead of cancelling them.
-export function personalBalances(workspace: Workspace, memberId = CURRENT_MEMBER_ID) {
+export function personalBalances(
+  workspace: Workspace,
+  memberId = CURRENT_MEMBER_ID
+) {
   let owedCents = 0;
   let owingCents = 0;
   for (const group of workspace.groups) {
-    const cents = Math.round((calculateMemberNet(workspace, group.id)[memberId] ?? 0) * 100);
+    const cents = Math.round(
+      (calculateMemberNet(workspace, group.id)[memberId] ?? 0) * 100
+    );
     owedCents += Math.max(cents, 0);
     owingCents += Math.max(-cents, 0);
   }
@@ -414,9 +453,23 @@ export function inviteLink(origin: string, code: string) {
   return `${origin}/join/${encodeURIComponent(code)}`;
 }
 
-export function memberHasGroupHistory(workspace: Workspace, groupId: string, memberId: string) {
-  return workspace.expenses.some(expense => expense.groupId === groupId &&
-    (expense.payerId === memberId || expense.participantIds.includes(memberId) || memberId in expense.shares)) ||
-    workspace.settlements.some(payment => payment.groupId === groupId &&
-      (payment.fromId === memberId || payment.toId === memberId));
+export function memberHasGroupHistory(
+  workspace: Workspace,
+  groupId: string,
+  memberId: string
+) {
+  return (
+    workspace.expenses.some(
+      expense =>
+        expense.groupId === groupId &&
+        (expense.payerId === memberId ||
+          expense.participantIds.includes(memberId) ||
+          memberId in expense.shares)
+    ) ||
+    workspace.settlements.some(
+      payment =>
+        payment.groupId === groupId &&
+        (payment.fromId === memberId || payment.toId === memberId)
+    )
+  );
 }

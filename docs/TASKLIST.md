@@ -1287,3 +1287,16 @@ Still deferred: real invitations, shared accounts, server permissions, database 
 The new split helper calculates in integer cents/basis points before converting to the existing workspace monetary representation. Existing saved records are not rewritten. This does not migrate the entire financial ledger to integer storage or add backend validation.
 
 Validation: 22 automated tests passed, TypeScript passed, and the production client build passed. Browser verification saved a $10 expense with 33.33/33.33/33.34 percent shares and a non-participating payer, verified $3.33/$3.33/$3.34 previews, refreshed, and reopened the original percentages. Known bundle-size/config-script warnings remain. Production/backend phase checkboxes remain pending.
+
+## Demo milestone — Person balances, combined repayments and inbox (2026-11-29)
+
+- [x] Show person-based repayment suggestions with group breakdowns and separate opposite-direction balances.
+- [x] Select multiple groups and full or partial CAD amounts in one local repayment request.
+- [x] Reserve pending amounts without reducing debt; prevent duplicates and overpayments.
+- [x] Simulate receipt, cancellation and payment-not-received outcomes. Only receipt creates the per-group settlement records.
+- [x] Keep combined history together and display its allocations in each group.
+- [x] Add a demo notification inbox for both participants, with persistent read/unread state.
+
+Validation: all 32 tests, TypeScript and production client/server builds passed. Browser checks verified partial receipt, pending debt, rejection without balance reduction, released reservations, inbox events, and read state after refresh. Automated tests also cover multi-group confirmation, changed expenses, duplicate transitions and invalid allocations. Existing config-script and bundle-size build warnings remain.
+
+Scope: local browser demo, CAD only, no money transfers or real notifications. Recipient actions are explicitly simulated, not authenticated. Group suggestions simplify net positions rather than preserve original bilateral IOUs. Legacy single-group repayment entries still take effect immediately; the confirmation flow applies to new combined requests from Balances. Shared persistence, authorization, Supabase and production phase completion remain deferred.
