@@ -1042,6 +1042,12 @@ function DashboardView({
         </div>
         <div className="heading-actions">
           <button
+            className="button button-soft"
+            onClick={() => openNewSettlement()}
+          >
+            <ArrowLeft size={17} /> Log repayment
+          </button>
+          <button
             className="button button-outline"
             onClick={() => {
               if (selectedGroup) copyInvite(selectedGroup.id);
@@ -1145,7 +1151,7 @@ function DashboardView({
               className="button button-ghost"
               onClick={() => openNewSettlement(selectedGroup?.id)}
             >
-              Settle up
+              Log repayment
             </button>
           </div>
         </div>
@@ -1212,7 +1218,7 @@ function DashboardView({
               <ArrowLeft size={19} />
             </span>
             <span>
-              <strong>Record a repayment</strong>
+              <strong>Log a repayment</strong>
               <small>Close the loop in seconds</small>
             </span>
             <ArrowRight size={16} />
@@ -1546,6 +1552,12 @@ function GroupDetailView({
           </p>
         </div>
         <div className="hero-actions">
+          <button
+            className="button button-soft"
+            onClick={() => openNewSettlement(group.id)}
+          >
+            <ArrowLeft size={17} /> Log repayment
+          </button>
           <button className="button button-outline" onClick={openSettings}>
             <Settings2 size={16} /> Group settings
           </button>
@@ -1571,7 +1583,7 @@ function GroupDetailView({
               className="text-button"
               onClick={() => openNewSettlement(group.id)}
             >
-              Record repayment
+              Log repayment
             </button>
           </div>
           <div className="balance-list">
@@ -1976,7 +1988,7 @@ function SettlementsView({
           className="button button-dark"
           onClick={() => openNewSettlement()}
         >
-          <Plus size={17} /> Record repayment
+          <Plus size={17} /> Log repayment
         </button>
       </section>
       <section className="finance-summary">
@@ -2591,8 +2603,8 @@ function SettlementModal({
   }
   return (
     <Modal
-      title="Record a repayment"
-      subtitle="Make a settled balance visible to everyone."
+      title="Log a repayment"
+      subtitle="Record a payment already received. This updates the group balance immediately."
       onClose={onClose}
     >
       <div className="form-stack">
@@ -2676,7 +2688,7 @@ function SettlementModal({
               Cancel
             </button>
             <button className="button button-dark" onClick={onSave}>
-              Record repayment <Check size={16} />
+              Log repayment <Check size={16} />
             </button>
           </div>
         </div>

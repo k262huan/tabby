@@ -1370,3 +1370,9 @@ Fixed group Archive/+ overlap with a normal-flow action row. Replaced the long t
 Visual review also found transparent Radix dialog backgrounds and vertically stacked checkbox labels. Shared dialog surfaces and group/repayment checkbox layouts now render correctly.
 
 Validation: all 36 regression tests passed; TypeScript and final production build passed. Browser review covered desktop Balances, Settlements, Groups and group settings, plus 390px mobile overview, groups, group detail, history, profile, notifications, balances, expense editor and repayment dialog. Verified category/template layout, non-overlapping group actions and opaque dialogs. This is a review of the main routes and key forms, not a claim that every possible data/state combination has been tested. Existing config-script and bundle-size warnings remain.
+
+## UI convenience — Repayment shortcuts (2026-11-30)
+
+Added prominent Log repayment buttons to the overview header and group-detail header. Group shortcuts preselect their group; existing repayment entry points now use consistent labels. The form clarifies that it records an already-received payment and updates balances immediately. Mobile header actions use a two-column grid.
+
+Validation: TypeScript and production build passed. Browser checks verified the overview shortcut and the roomies group shortcut opening with roomies preselected.
