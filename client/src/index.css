@@ -861,6 +861,15 @@ select:focus-visible {
   font-size: 15px;
   letter-spacing: -0.035em;
 }
+.group-archive-tag {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f0f2ef;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
 .group-name-line svg {
   color: #b6c2c0;
 }
@@ -2115,5 +2124,171 @@ select:focus-visible {
 @media (max-width: 480px) {
   .expense-category-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.person-balance-card h2 {
+  margin: 0;
+}
+.balance-gross {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.balance-net {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e5eee9;
+  border-radius: 12px;
+  background: #f8fcfa;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+.balance-net > span {
+  color: #566d70;
+  font-size: 11px;
+  font-weight: 800;
+}
+.balance-net > strong {
+  font-size: 12px;
+  text-align: right;
+}
+.balance-net > small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.repayment-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(90dvh, 760px);
+  padding: clamp(16px, 4vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+.repayment-dialog [data-slot="dialog-header"] {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.repayment-select-all,
+.repayment-submit {
+  width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}
+.repayment-group-list {
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.repayment-group {
+  padding: 12px 0;
+  border-bottom: 1px solid #eef0ed;
+}
+.repayment-group-toggle {
+  min-height: 38px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+.repayment-group-toggle input[type="checkbox"] {
+  width: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 0;
+  flex: 0 0 20px;
+  accent-color: #438f6d;
+}
+.repayment-available {
+  margin: 3px 0 8px 30px;
+}
+.repayment-amount {
+  margin-left: 30px;
+}
+.repayment-total {
+  padding: 11px 0 2px;
+  border-top: 1px solid #eef0ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #61757a;
+  font-size: 12px;
+}
+.repayment-total strong {
+  color: var(--ink);
+  font-size: 14px;
+  text-align: right;
+}
+.repayment-dialog .form-error {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .balance-header-actions {
+    width: 100%;
+  }
+  .balance-header-actions .button {
+    min-width: 0;
+    flex: 1 1 135px;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .person-balance-card > .button {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+  .balance-history-actions {
+    width: 100%;
+  }
+  .balance-history-actions .button {
+    min-width: 0;
+    flex: 1 1 145px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .hero-actions .button {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .mobile-nav button {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .mobile-nav .mobile-add {
+    flex: 0 0 43px;
+  }
+  .repayment-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    margin: 0 auto;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 430px) {
+  .balance-net {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .balance-net > strong {
+    text-align: left;
   }
 }

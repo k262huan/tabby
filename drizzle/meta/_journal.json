@@ -8,6 +8,27 @@
       "when": 1788785580464,
       "tag": "0000_initial_users",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795934759467,
+      "tag": "0001_shared_workspace_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795935355084,
+      "tag": "0002_expense_soft_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1795935426114,
+      "tag": "0003_expense_split_type",
+      "breakpoints": true
     }
   ]
 }

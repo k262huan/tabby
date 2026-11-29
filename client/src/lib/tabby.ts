@@ -43,6 +43,7 @@ export type Group = {
   currency?: "CAD";
   inviteCode: string;
   createdAt: string;
+  archivedAt?: string;
 };
 
 export type Expense = {
@@ -330,6 +331,19 @@ export function memberById(workspace: Workspace, id: string) {
 
 export function groupById(workspace: Workspace, id: string) {
   return workspace.groups.find(group => group.id === id);
+}
+
+export function setGroupArchived(
+  workspace: Workspace,
+  groupId: string,
+  archivedAt?: string
+): Workspace {
+  return {
+    ...workspace,
+    groups: workspace.groups.map(group =>
+      group.id === groupId ? { ...group, archivedAt } : group
+    ),
+  };
 }
 
 export function buildEqualShares(total: number, participantIds: string[]) {

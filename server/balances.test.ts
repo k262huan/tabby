@@ -10,6 +10,7 @@ import {
   seedWorkspace,
   type RepaymentBatch,
 } from "../client/src/lib/tabby";
+import { calculateGroupLedger, suggestGroupRepayments } from "./ledger";
 function fixture() {
   const w = structuredClone(seedWorkspace);
   w.groups = w.groups
@@ -147,5 +148,83 @@ describe("demo repayment notifications", () => {
       transitionBatch(pending, "batch", "cancelled").notifications?.[0]
         .recipientId
     ).toBe("maya");
+  });
+});
+
+describe("server group ledger", () => {
+  it("calculates integer-cent balances and deterministic repayment suggestions", () => {
+    const net = calculateGroupLedger(
+      [1, 2, 3],
+      [
+        {
+          payerId: 1,
+          amountCents: 1000,
+          splits: [
+            { userId: 1, amountCents: 500 },
+            { userId: 2, amountCents: 300 },
+            { userId: 3, amountCents: 200 },
+          ],
+        },
+      ]
+    );
+    expect(net).toEqual({ 1: 500, 2: -300, 3: -200 });
+    expect(suggestGroupRepayments(net)).toEqual([
+      { fromId: 2, toId: 1, amountCents: 300 },
+      { fromId: 3, toId: 1, amountCents: 200 },
+    ]);
+  });
+
+  it("applies only confirmed allocations and preserves group zero-sum", () => {
+    const net = calculateGroupLedger(
+      [1, 2, 3],
+      [
+        {
+          payerId: 1,
+          amountCents: 1000,
+          splits: [
+            { userId: 1, amountCents: 500 },
+            { userId: 2, amountCents: 300 },
+            { userId: 3, amountCents: 200 },
+          ],
+        },
+      ],
+      [{ senderId: 2, recipientId: 1, amountCents: 100 }]
+    );
+    expect(net).toEqual({ 1: 400, 2: -200, 3: -200 });
+    expect(Object.values(net).reduce((sum, value) => sum + value, 0)).toBe(0);
+  });
+
+  it("rejects incorrect expense totals, inactive members, and invalid allocations", () => {
+    expect(() =>
+      calculateGroupLedger(
+        [1, 2],
+        [
+          {
+            payerId: 1,
+            amountCents: 100,
+            splits: [{ userId: 2, amountCents: 99 }],
+          },
+        ]
+      )
+    ).toThrow();
+    expect(() =>
+      calculateGroupLedger(
+        [1, 2],
+        [
+          {
+            payerId: 1,
+            amountCents: 100,
+            splits: [{ userId: 3, amountCents: 100 }],
+          },
+        ]
+      )
+    ).toThrow();
+    expect(() =>
+      calculateGroupLedger(
+        [1, 2],
+        [],
+        [{ senderId: 1, recipientId: 3, amountCents: 10 }]
+      )
+    ).toThrow();
   });
 });
