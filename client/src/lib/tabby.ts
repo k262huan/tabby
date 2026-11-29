@@ -33,6 +33,7 @@ export const groupTypes = [
 export type GroupType = (typeof groupTypes)[number];
 
 export type Group = {
+  archived?: boolean;
   id: string;
   name: string;
   emoji: string;
@@ -501,4 +502,19 @@ export function memberHasGroupHistory(
         (payment.fromId === memberId || payment.toId === memberId)
     )
   );
+}
+
+export function setGroupArchived(
+  workspace: Workspace,
+  groupId: string,
+  archived: boolean
+): Workspace {
+  if (!workspace.groups.some(group => group.id === groupId))
+    throw new Error("Group not found.");
+  return {
+    ...workspace,
+    groups: workspace.groups.map(group =>
+      group.id === groupId ? { ...group, archived } : group
+    ),
+  };
 }

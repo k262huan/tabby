@@ -1389,29 +1389,27 @@ Notifications now open their related combined repayment at a dedicated route and
 
 Validation: TypeScript and production client build passed. Browser checks opened the exact rejected repayment from its notification and verified the same details after refresh. This remains local browser data, not a shareable cross-account payment record. Existing build warnings remain.
 
-## Phase 1 progress — Group invitation API (2026-11-29)
+## Demo milestone — Group archiving and exact-split convenience (2026-11-30)
 
-- Added protected group invitation creation, limited to active owners/admins. Invitation tokens are cryptographically random, returned once, and stored only as SHA-256 hashes; expiry is configurable from 1–30 days.
-- Added protected transactional invitation acceptance. It rejects unknown, expired, revoked, used, or archived-group invitations; creates membership or reactivates a prior membership; and marks the invitation accepted atomically.
-- Added owner/admin-scoped invitation revocation and disallowed issuing links for archived groups.
-- Added tests for unauthenticated access and malformed group/invitation inputs. These are procedure validation tests, not database integration or cross-account authorization tests.
+- Archive groups into a separate list and restore them, preserving financial records and balances.
+- Warn before archiving groups with outstanding balances or pending repayment requests.
+- Preserve archive status during group edits and label archived group details.
+- Prefill Exact amounts with cent-rounded equal shares when switching from another split mode. Re-clicking Exact preserves manual edits.
 
-Validation: 44 tests passed, TypeScript checking passed, and the production client/server build passed. Non-fatal Vite config-script and bundle-size warnings remain. The migration is unapplied, MySQL behavior is unverified, invitation listing/notifications are not implemented, and the UI remains local-storage-backed. Keep Phase 1/2 checkboxes open until the corresponding outcomes are verified.
+Archiving organizes the groups list; it does not lock editing or remove debts from balances. Validation: TypeScript and all 36 automated tests passed, including archive/restore financial-record preservation. Production build passed with existing warnings. Browser verification remains pending: automatic approval review failed due to a usage limit before the browser action executed. Supabase remains deferred.
 
-## Phase 5 progress — Persistent expense API foundation (2026-11-29)
+## UI review — Hierarchy and responsive layouts (2026-11-30)
 
-- Added protected group expense list/create/update/remove procedures. Reads require active group membership; writes require active membership, an unarchived group, valid active payer/participants, and an authorized creator, payer, or admin for modifications.
-- Added server-side equal, exact-cent, and percentage split calculations with deterministic cent remainders and total/participant validation. Expense deletions are soft-deleted and retain split records; expenses now persist the split method.
-- Added additive migrations for expense soft-delete metadata and split method. They have not been applied to any database.
-- Added procedure guard/input tests, integer-cent split tests, and static migration-safety tests.
+Reorganized Balances into separate owed/owing summaries, person cards and pending confirmations; completed requests remain in Payment history. Settlements now emphasizes request counts, readable filters, status badges, totals and allocations. Removed the redundant net-balance callout.
 
-Validation: 51 tests passed, TypeScript checking passed, and production client/server build passed. Expense APIs are not wired to the current local-storage UI and have not been exercised against MySQL; therefore all persistent-expense checklist outcomes remain open until database integration and end-to-end behavior are verified. Settlement-dependent edit/delete conflict checks and expense modification history remain outstanding.
+Fixed group Archive/+ overlap with a normal-flow action row. Replaced the long template explanation with a compact secondary save row. Collapsed expense-history filters so records appear immediately. Improved mobile button wrapping, input sizes, focus indicators and navigation labels; the profile avatar is now an accessible settings shortcut.
 
-## Phase 6 progress — Server group ledger foundation (2026-11-29)
+Visual review also found transparent Radix dialog backgrounds and vertically stacked checkbox labels. Shared dialog surfaces and group/repayment checkbox layouts now render correctly.
 
-- Added pure integer-cent group ledger calculation from active expense payer/split records plus confirmed settlement allocations; pending settlements do not change net balances.
-- Added deterministic debtor-to-creditor suggestions and a protected `balances.get` procedure scoped to active group members. It includes former members in historical ledgers and reports pending reserved amounts separately from outstanding nets.
-- Wrapped expense list and balance multi-table reads in transactions so expense headers and split rows are read from a consistent database snapshot.
-- Added tests for zero-sum conservation, confirmed allocation effects, invalid ledger rows, authentication, and malformed group IDs.
+Validation: all 36 regression tests passed; TypeScript and final production build passed. Browser review covered desktop Balances, Settlements, Groups and group settings, plus 390px mobile overview, groups, group detail, history, profile, notifications, balances, expense editor and repayment dialog. Verified category/template layout, non-overlapping group actions and opaque dialogs. This is a review of the main routes and key forms, not a claim that every possible data/state combination has been tested. Existing config-script and bundle-size warnings remain.
 
-Validation: 56 tests passed; TypeScript checking, production build and `git diff --check` passed. The read-snapshot concurrency behavior remains unverified against MySQL. No settlement batch mutation or recipient-confirmation endpoints exist yet; the UI remains local-storage-backed. Keep Phase 6 items open pending live DB and end-to-end verification.
+## UI convenience — Repayment shortcuts (2026-11-30)
+
+Added prominent Log repayment buttons to the overview header and group-detail header. Group shortcuts preselect their group; existing repayment entry points now use consistent labels. The form clarifies that it records an already-received payment and updates balances immediately. Mobile header actions use a two-column grid.
+
+Validation: TypeScript and production build passed. Browser checks verified the overview shortcut and the roomies group shortcut opening with roomies preselected.

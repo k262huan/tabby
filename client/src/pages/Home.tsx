@@ -48,6 +48,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  setGroupArchived,
   activeBalances,
   personalBalances,
   inviteLink,
@@ -667,19 +668,6 @@ export default function Home() {
           </button>
         </nav>
         <div className="sidebar-bottom">
-          <div className={`sync-card ${isAuthenticated ? "is-synced" : ""}`}>
-            <span className="sync-dot" />
-            <div>
-              <strong>
-                {isAuthenticated ? "Saved on this device" : "Demo workspace"}
-              </strong>
-              <small>
-                {isAuthenticated
-                  ? "No cloud backup or sync"
-                  : "Changes stay in this browser"}
-              </small>
-            </div>
-          </div>
           <div className="sidebar-user">
             <Avatar
               name={workspace.profile.name}
@@ -729,34 +717,20 @@ export default function Home() {
             </strong>
           </div>
           <div className="topbar-actions">
-            <div className="top-avatar">
+            <button
+              className="top-avatar"
+              aria-label="Profile and settings"
+              onClick={() => go("profile")}
+            >
               <Avatar
                 name={workspace.profile.name}
                 initials={workspace.profile.initials}
                 color={currentMember.color}
                 size="sm"
               />
-            </div>
-          </div>
-        </header>
-
-        {!isAuthenticated && (
-          <div className="login-banner">
-            <div>
-              <strong>You're exploring a demo workspace.</strong>
-              <span>
-                Sign in for a separate local workspace. Data stays in this
-                browser.
-              </span>
-            </div>
-            <button
-              className="button button-dark button-small"
-              onClick={() => startLogin()}
-            >
-              Sign in <ArrowRight size={15} />
             </button>
           </div>
-        )}
+        </header>
 
         <div className="page-wrap">
           {activeView === "notifications" && (
@@ -798,6 +772,9 @@ export default function Home() {
               workspace={workspace}
               nets={nets}
               go={go}
+              onArchive={(id, archived) =>
+                setWorkspace(current => setGroupArchived(current, id, archived))
+              }
               openNewExpense={openNewExpense}
               openCreate={() => {
                 setEditingGroup(undefined);
@@ -911,12 +888,18 @@ export default function Home() {
                 <span>
                   {item.label === "Overview"
                     ? "Home"
-                    : item.label.split(" ")[0]}
+                    : item.key === "groups"
+                      ? "Groups"
+                      : item.label}
                 </span>
               </button>
             );
           })}
-          <button className="mobile-add" onClick={() => openNewExpense()}>
+          <button
+            className="mobile-add"
+            aria-label="Add expense"
+            onClick={() => openNewExpense()}
+          >
             <Plus size={21} />
           </button>
         </nav>
@@ -1102,6 +1085,12 @@ function DashboardView({
         </div>
         <div className="heading-actions">
           <button
+            className="button button-soft"
+            onClick={() => openNewSettlement()}
+          >
+            <ArrowLeft size={17} /> Log repayment
+          </button>
+          <button
             className="button button-outline"
             onClick={() => {
               if (selectedGroup) copyInvite(selectedGroup.id);
@@ -1121,7 +1110,7 @@ function DashboardView({
         <StatCard
           label="You owe"
           value={youOwe}
-          note={youOwe ? "Across your active groups" : "Nothing outstanding"}
+          note={youOwe ? "Across all your groups" : "Nothing outstanding"}
           tone="coral"
           icon={<ArrowUpRight size={18} />}
         />
@@ -1205,7 +1194,7 @@ function DashboardView({
               className="button button-ghost"
               onClick={() => openNewSettlement(selectedGroup?.id)}
             >
-              Settle up
+              Log repayment
             </button>
           </div>
         </div>
@@ -1272,7 +1261,7 @@ function DashboardView({
               <ArrowLeft size={19} />
             </span>
             <span>
-              <strong>Record a repayment</strong>
+              <strong>Log a repayment</strong>
               <small>Close the loop in seconds</small>
             </span>
             <ArrowRight size={16} />
@@ -1328,6 +1317,7 @@ function GroupsView({
   openNewExpense,
   openCreate,
   openJoin,
+  onArchive,
 }: {
   workspace: Workspace;
   nets: Record<string, number>;
@@ -1335,7 +1325,25 @@ function GroupsView({
   openNewExpense: (groupId?: string) => void;
   openCreate: () => void;
   openJoin: () => void;
+  onArchive: (id: string, archived: boolean) => void;
 }) {
+  const [showArchived, setShowArchived] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<Group | null>(null);
+  const visibleGroups = workspace.groups.filter(
+    group => Boolean(group.archived) === showArchived
+  );
+  const outstanding = archiveTarget
+    ? Object.values(calculateMemberNet(workspace, archiveTarget.id)).some(
+        net => Math.abs(net) >= 0.005
+      )
+    : false;
+  const pending = archiveTarget
+    ? (workspace.repaymentBatches ?? []).filter(
+        batch =>
+          batch.status === "pending" &&
+          batch.allocations.some(item => item.groupId === archiveTarget.id)
+      ).length
+    : 0;
   return (
     <>
       <section className="page-heading">
@@ -1355,8 +1363,40 @@ function GroupsView({
           </button>
         </div>
       </section>
+      <div className="flex flex-wrap gap-2 mb-5">
+        <button
+          className={
+            showArchived ? "button button-outline" : "button button-dark"
+          }
+          aria-pressed={!showArchived}
+          onClick={() => setShowArchived(false)}
+        >
+          Active groups (
+          {workspace.groups.filter(group => !group.archived).length})
+        </button>
+        <button
+          className={
+            showArchived ? "button button-dark" : "button button-outline"
+          }
+          aria-pressed={showArchived}
+          onClick={() => setShowArchived(true)}
+        >
+          Archived groups (
+          {workspace.groups.filter(group => group.archived).length})
+        </button>
+      </div>
+      {!visibleGroups.length && (
+        <EmptyState
+          title={showArchived ? "No archived groups" : "No active groups"}
+          body={
+            showArchived
+              ? "Finished groups will appear here after archiving."
+              : "Create a group or restore one from Archived groups."
+          }
+        />
+      )}
       <section className="group-list">
-        {workspace.groups.map(group => {
+        {visibleGroups.map(group => {
           const balance = nets[CURRENT_MEMBER_ID] ?? 0;
           const groupNets = calculateMemberNet(workspace, group.id);
           const groupBalance = groupNets[CURRENT_MEMBER_ID] ?? 0;
@@ -1368,7 +1408,10 @@ function GroupsView({
               key={group.id}
               onClick={() => go("group", group.id)}
               onKeyDown={event => {
-                if (event.key === "Enter" || event.key === " ") {
+                if (
+                  event.target === event.currentTarget &&
+                  (event.key === "Enter" || event.key === " ")
+                ) {
                   event.preventDefault();
                   go("group", group.id);
                 }
@@ -1419,11 +1462,21 @@ function GroupsView({
                 </strong>
                 <small>{groupBalance >= 0 ? "owed to you" : "you owe"}</small>
               </div>
-              {!group.archivedAt && (
+              <div className="group-card-actions">
+                <button
+                  className="button button-outline"
+                  onClick={event => {
+                    event.stopPropagation();
+                    if (group.archived) onArchive(group.id, false);
+                    else setArchiveTarget(group);
+                  }}
+                >
+                  {group.archived ? "Restore" : "Archive"}
+                </button>
                 <button
                   className="quick-add"
                   title="Add expense"
-                  aria-label={`Add expense to ${group.name}`}
+                  aria-label={"Add expense to " + group.name}
                   onClick={event => {
                     event.stopPropagation();
                     openNewExpense(group.id);
@@ -1431,11 +1484,56 @@ function GroupsView({
                 >
                   <Plus size={17} />
                 </button>
-              )}
+              </div>
             </div>
           );
         })}
       </section>
+      {archiveTarget && (
+        <Modal
+          title={"Archive " + archiveTarget.name + "?"}
+          subtitle="Move this group out of your active list."
+          onClose={() => setArchiveTarget(null)}
+        >
+          <div className="space-y-4">
+            <p>
+              Expenses, balances and repayment history stay available. Archived
+              groups still count toward what you owe and are owed, and you can
+              restore them anytime.
+            </p>
+            {(outstanding || pending > 0) && (
+              <p
+                role="alert"
+                className="rounded-xl bg-amber-50 p-4 text-amber-950"
+              >
+                {outstanding
+                  ? "This group has outstanding balances. Archiving does not settle them. "
+                  : ""}
+                {pending > 0
+                  ? pending + " repayment request(s) still await confirmation."
+                  : ""}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="button button-outline"
+                onClick={() => setArchiveTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="button button-dark"
+                onClick={() => {
+                  onArchive(archiveTarget.id, true);
+                  setArchiveTarget(null);
+                }}
+              >
+                Archive group
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       <div className="join-prompt">
         <div className="join-prompt-icon">
           <Link2 size={19} />
@@ -1493,6 +1591,9 @@ function GroupDetailView({
             {group.archivedAt ? " · Archived" : ""}
           </p>
           <h1>{group.name}</h1>
+          {group.archived && (
+            <p>Archived · Restore from My groups → Archived groups.</p>
+          )}
           {group.description && <p>{group.description}</p>}
           <p>
             {group.memberIds.length} members · {groupExpenses.length} expenses ·
@@ -1500,6 +1601,12 @@ function GroupDetailView({
           </p>
         </div>
         <div className="hero-actions">
+          <button
+            className="button button-soft"
+            onClick={() => openNewSettlement(group.id)}
+          >
+            <ArrowLeft size={17} /> Log repayment
+          </button>
           <button className="button button-outline" onClick={openSettings}>
             <Settings2 size={16} /> Group settings
           </button>
@@ -1537,7 +1644,7 @@ function GroupDetailView({
               className="text-button"
               onClick={() => openNewSettlement(group.id)}
             >
-              Record repayment
+              Log repayment
             </button>
           </div>
           <div className="balance-list">
@@ -1778,11 +1885,14 @@ function HistoryView({
           <Clipboard size={16} /> Print / Save PDF
         </button>
       </section>
-      <section className="panel p-5 mb-5 space-y-4">
-        <div className="filter-title">
+      <details className="panel history-filters">
+        <summary className="filter-title">
           <Filter size={16} />
-          <strong>Filter history</strong>
-        </div>
+          <strong>Search &amp; filter</strong>
+          <span className="filter-summary-count">
+            {expenses.length} results
+          </span>
+        </summary>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label>
             Search descriptions
@@ -1888,7 +1998,7 @@ function HistoryView({
             Clear filters
           </button>
         </div>
-      </section>
+      </details>
       <section className="panel history-panel">
         {expenses.length ? (
           expenses.map(expense => (
@@ -1939,38 +2049,28 @@ function SettlementsView({
           className="button button-dark"
           onClick={() => openNewSettlement()}
         >
-          <Plus size={17} /> Record repayment
+          <Plus size={17} /> Log repayment
         </button>
       </section>
-      <section className="settlement-overview">
-        <div className="settlement-callout">
-          <div className="callout-icon">
-            <Wallet size={20} />
-          </div>
-          <div>
-            <p className="eyebrow">Your position</p>
-            <h2>
-              {(nets.you ?? 0) >= 0 ? "You are owed" : "You owe"}{" "}
-              <span
-                className={
-                  (nets.you ?? 0) >= 0 ? "positive-text" : "negative-text"
-                }
-              >
-                {money(Math.abs(nets.you ?? 0))}
-              </span>
-            </h2>
-            <p>Based on every expense and repayment in your active groups.</p>
-          </div>
+      <section className="finance-summary">
+        <div className="finance-stat">
+          <span>Awaiting confirmation</span>
+          <strong>
+            {workspace.repaymentBatches?.filter(
+              item => item.status === "pending"
+            ).length ?? 0}
+          </strong>
+          <small>Requests still open</small>
         </div>
-        <div className="settlement-stat">
-          <span>Repayments logged</span>
+        <div className="finance-stat">
+          <span>Completed repayments</span>
           <strong>
             {repayments.length +
               (workspace.repaymentBatches?.filter(
                 item => item.status === "confirmed"
               ).length ?? 0)}
           </strong>
-          <small>Nothing is double-counted</small>
+          <small>Recorded across all groups</small>
         </div>
       </section>
       <PaymentHistory workspace={workspace} onBalances={onBalances} />
@@ -2353,7 +2453,29 @@ function ExpenseModal({
               </button>
               <button
                 className={draft.splitType === "custom" ? "active" : ""}
-                onClick={() => update({ splitType: "custom" })}
+                onClick={() => {
+                  if (draft.splitType === "custom") return;
+                  let customShares = Object.fromEntries(
+                    draft.participantIds.map(id => [id, ""])
+                  );
+                  try {
+                    const equalShares = calculateSplit(
+                      draft.total,
+                      draft.participantIds,
+                      "equal",
+                      {}
+                    );
+                    customShares = Object.fromEntries(
+                      Object.entries(equalShares).map(([id, amount]) => [
+                        id,
+                        amount.toFixed(2),
+                      ])
+                    );
+                  } catch {
+                    // Leave fields empty until a valid total and participants are supplied.
+                  }
+                  update({ splitType: "custom", customShares });
+                }}
               >
                 Exact
               </button>
@@ -2470,17 +2592,19 @@ function ExpenseModal({
           </div>
         </fieldset>
 
-        <button
-          className="button button-outline"
-          onClick={onSaveTemplate}
-          disabled={Boolean(splitError)}
-        >
-          Save as template
-        </button>
-        <p className="text-sm text-muted-foreground">
-          Saves the description, amount, group, payer, participants, category
-          and split. Does not record an expense.
-        </p>
+        <div className="template-save-row">
+          <div>
+            <strong>Use this expense again</strong>
+            <p>Save a reusable template for next time.</p>
+          </div>
+          <button
+            className="button button-outline"
+            onClick={onSaveTemplate}
+            disabled={Boolean(splitError)}
+          >
+            Save as template
+          </button>
+        </div>
         {error && <FormError text={error} />}
         <div className="modal-actions">
           {onDelete ? (
@@ -2540,8 +2664,8 @@ function SettlementModal({
   }
   return (
     <Modal
-      title="Record a repayment"
-      subtitle="Make a settled balance visible to everyone."
+      title="Log a repayment"
+      subtitle="Record a payment already received. This updates the group balance immediately."
       onClose={onClose}
     >
       <div className="form-stack">
@@ -2625,7 +2749,7 @@ function SettlementModal({
               Cancel
             </button>
             <button className="button button-dark" onClick={onSave}>
-              Record repayment <Check size={16} />
+              Log repayment <Check size={16} />
             </button>
           </div>
         </div>
