@@ -80,7 +80,10 @@ export type Settlement = {
   note: string;
 };
 
+export type ExpenseTemplate = Omit<Expense, "date">;
+
 export type Workspace = {
+  expenseTemplates?: ExpenseTemplate[];
   profile: {
     name: string;
     email: string;

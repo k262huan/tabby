@@ -384,7 +384,7 @@ export default function Home() {
     if (location.startsWith("/join/")) setLocation("/groups");
   }
 
-  function handleSaveExpense() {
+  function handleSaveExpense(asTemplate = false) {
     if (!expenseDraft) return;
     const total = Number.parseFloat(expenseDraft.total);
     if (!expenseDraft.description.trim())
@@ -396,6 +396,19 @@ export default function Home() {
     if (!expenseDraft.payerId) return setFormError("Choose who paid.");
     if (!expenseDraft.participantIds.length)
       return setFormError("Select at least one participant.");
+
+    const expenseGroup = groupById(workspace, expenseDraft.groupId);
+    if (
+      !expenseGroup ||
+      !expenseGroup.memberIds.includes(expenseDraft.payerId) ||
+      expenseDraft.participantIds.some(
+        id => !expenseGroup.memberIds.includes(id)
+      )
+    ) {
+      return setFormError(
+        "Group membership changed. Choose a current payer and participants."
+      );
+    }
 
     let shares: Record<string, number>;
     try {
@@ -434,6 +447,19 @@ export default function Home() {
             )
           : undefined,
     };
+    if (asTemplate) {
+      const { date, ...template } = nextExpense;
+      setWorkspace(current => ({
+        ...current,
+        expenseTemplates: [
+          { ...template, id: newId("template") },
+          ...(current.expenseTemplates ?? []),
+        ],
+      }));
+      closeModal();
+      notify("Template saved. No expense was recorded.");
+      return;
+    }
     setWorkspace(current => ({
       ...current,
       expenses: expenseEditingId
@@ -857,7 +883,37 @@ export default function Home() {
           setDraft={setExpenseDraft}
           editingId={expenseEditingId}
           error={formError}
-          onSave={handleSaveExpense}
+          onSave={() => handleSaveExpense()}
+          onSaveTemplate={() => handleSaveExpense(true)}
+          onUseTemplate={id => {
+            const template = workspace.expenseTemplates?.find(
+              item => item.id === id
+            );
+            if (!template) return;
+            const group = groupById(workspace, template.groupId);
+            if (
+              !group ||
+              !group.memberIds.includes(template.payerId) ||
+              template.participantIds.some(
+                member => !group.memberIds.includes(member)
+              )
+            ) {
+              setFormError(
+                "This template references a removed group member. Remove it and save a new template."
+              );
+              return;
+            }
+            openEditExpense({ ...template, date: todayValue() });
+            setExpenseEditingId(null);
+          }}
+          onRemoveTemplate={id =>
+            setWorkspace(current => ({
+              ...current,
+              expenseTemplates: current.expenseTemplates?.filter(
+                item => item.id !== id
+              ),
+            }))
+          }
           onClose={closeModal}
           onDelete={
             expenseEditingId ? () => deleteExpense(expenseEditingId) : undefined
@@ -1980,6 +2036,9 @@ function ExpenseModal({
   editingId,
   error,
   onSave,
+  onSaveTemplate,
+  onUseTemplate,
+  onRemoveTemplate,
   onClose,
   onDelete,
 }: {
@@ -1989,6 +2048,9 @@ function ExpenseModal({
   editingId: string | null;
   error: string;
   onSave: () => void;
+  onSaveTemplate: () => void;
+  onUseTemplate: (id: string) => void;
+  onRemoveTemplate: (id: string) => void;
   onClose: () => void;
   onDelete?: () => void;
 }) {
@@ -2055,6 +2117,51 @@ function ExpenseModal({
       onClose={onClose}
     >
       <div className="expense-form">
+        {!editingId && (
+          <details className="rounded-xl border p-4">
+            <summary className="cursor-pointer">
+              Saved templates ({workspace.expenseTemplates?.length ?? 0})
+            </summary>
+            <p className="text-sm my-3">
+              Reuse an expense setup with today's date. Review it before adding;
+              nothing is scheduled automatically.
+            </p>
+            {!workspace.expenseTemplates?.length && (
+              <p>
+                No templates yet. Fill in an expense and choose Save as
+                template.
+              </p>
+            )}
+            {workspace.expenseTemplates?.map(template => (
+              <div
+                key={template.id}
+                className="flex flex-wrap items-center justify-between gap-2 border-t py-3"
+              >
+                <span>
+                  {template.description} ·{" "}
+                  {groupById(workspace, template.groupId)?.name ??
+                    "Unavailable group"}{" "}
+                  · {money(template.amount)}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    className="button button-soft"
+                    onClick={() => onUseTemplate(template.id)}
+                  >
+                    Use template
+                  </button>
+                  <button
+                    className="button button-outline"
+                    onClick={() => onRemoveTemplate(template.id)}
+                  >
+                    Remove template
+                  </button>
+                </div>
+              </div>
+            ))}
+          </details>
+        )}
+
         <div className="form-two">
           <label>
             What was it?
@@ -2285,6 +2392,17 @@ function ExpenseModal({
             ))}
           </select>
         </label>
+        <button
+          className="button button-outline"
+          onClick={onSaveTemplate}
+          disabled={Boolean(splitError)}
+        >
+          Save as template
+        </button>
+        <p className="text-sm text-muted-foreground">
+          Saves the description, amount, group, payer, participants, category
+          and split. Does not record an expense.
+        </p>
         {error && <FormError text={error} />}
         <div className="modal-actions">
           {onDelete ? (

@@ -1329,3 +1329,13 @@ Validation: TypeScript, all 34 existing regression tests and the production clie
 - [x] Make all categories available in the expense editor and history filters.
 
 Validation: TypeScript, all 34 existing tests and the production client build passed. Browser verification changed a local test expense to Utilities, saved it, refreshed and filtered it successfully. Existing saved categories remain compatible; no backend work was added. Existing build warnings remain.
+
+## Demo milestone — Reusable expense templates (2026-11-29)
+
+- [x] Save a valid expense setup as a local template without recording or changing an expense.
+- [x] Reuse description, amount, group, payer, participants, category and equal/exact/percentage split settings.
+- [x] Apply today's date and require explicit review and Add expense before recording a new expense.
+- [x] List and remove saved templates in the new-expense editor.
+- [x] Reject templates with unavailable group members and validate current membership before saving expenses.
+
+Validation: TypeScript, all 34 existing regression tests and the production client build passed. Browser verification saved a percentage template without changing the expense count, loaded it after full navigation, restored the non-participating payer and 33.33/33.33/33.34 split, and created a separate expense with an edited description. Existing build warnings remain. Templates stay in this browser and do not schedule automatic charges or expenses. Supabase remains deferred.
