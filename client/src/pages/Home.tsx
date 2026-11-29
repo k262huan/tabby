@@ -2377,21 +2377,32 @@ function ExpenseModal({
             </p>
           )}
         </div>
-        <label>
-          Category
-          <select
-            value={draft.category}
-            onChange={event =>
-              update({ category: event.target.value as Category })
-            }
-          >
-            {Object.entries(categoryLabels).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <fieldset className="expense-category-picker">
+          <legend>Category</legend>
+          <div className="expense-category-options">
+            {(Object.entries(categoryLabels) as [Category, string][]).map(
+              ([key, label]) => {
+                const Icon = categoryIcons[key];
+                return (
+                  <label key={key} className="expense-category-option">
+                    <input
+                      type="radio"
+                      name="expense-category"
+                      value={key}
+                      checked={draft.category === key}
+                      onChange={() => update({ category: key })}
+                    />
+                    <span>
+                      <Icon size={18} aria-hidden="true" />
+                      {label}
+                    </span>
+                  </label>
+                );
+              }
+            )}
+          </div>
+        </fieldset>
+
         <button
           className="button button-outline"
           onClick={onSaveTemplate}

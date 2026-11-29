@@ -1339,3 +1339,9 @@ Validation: TypeScript, all 34 existing tests and the production client build pa
 - [x] Reject templates with unavailable group members and validate current membership before saving expenses.
 
 Validation: TypeScript, all 34 existing regression tests and the production client build passed. Browser verification saved a percentage template without changing the expense count, loaded it after full navigation, restored the non-participating payer and 33.33/33.33/33.34 split, and created a separate expense with an edited description. Existing build warnings remain. Templates stay in this browser and do not schedule automatic charges or expenses. Supabase remains deferred.
+
+## UI refinement — Category choices (2026-11-29)
+
+Replaced the expense editor category dropdown with visible icon choices. One category remains selected per expense. Native radio inputs support keyboard arrows and screen readers, with a visible focus ring and a two-column layout on narrow screens.
+
+Validation: TypeScript and production client build passed. Browser checks verified click selection, exclusive selection, arrow-key navigation and desktop visual layout. Existing build warnings remain.
