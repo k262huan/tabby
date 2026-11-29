@@ -1,3 +1,4 @@
+import GroupEditor from "@/components/GroupEditor";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { startLogin } from "@/const";
@@ -200,8 +201,7 @@ export default function Home() {
   const [expenseDraft, setExpenseDraft] = useState<ExpenseDraft | null>(null);
   const [settlementDraft, setSettlementDraft] =
     useState<SettlementDraft | null>(null);
-  const [groupName, setGroupName] = useState("");
-  const [groupEmoji, setGroupEmoji] = useState("✨");
+  const [editingGroup, setEditingGroup] = useState<Group | undefined>();
   const [inviteGroupId, setInviteGroupId] = useState("japan-trip");
   const [joinCode, setJoinCode] = useState("");
   const [formError, setFormError] = useState("");
@@ -476,28 +476,6 @@ export default function Home() {
     notify("Repayment recorded. Outstanding balances updated.");
   }
 
-  function handleCreateGroup() {
-    if (!groupName.trim()) return setFormError("Give your group a name.");
-    const group: Group = {
-      id: newId("group"),
-      name: groupName.trim(),
-      emoji: groupEmoji || "✨",
-      memberIds: [CURRENT_MEMBER_ID],
-      inviteCode: `TABBY-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
-      createdAt: todayValue(),
-    };
-    setWorkspace(current => ({
-      ...current,
-      groups: [group, ...current.groups],
-    }));
-    setGroupName("");
-    setGroupEmoji("✨");
-    closeModal();
-    setSelectedGroupId(group.id);
-    notify(`${group.name} is ready for its first expense.`);
-    go("group", group.id);
-  }
-
   async function copyInvite(groupId: string) {
     const group = groupById(workspace, groupId);
     if (!group) return;
@@ -740,6 +718,7 @@ export default function Home() {
               go={go}
               openNewExpense={openNewExpense}
               openCreate={() => {
+                setEditingGroup(undefined);
                 setFormError("");
                 setModal("group");
               }}
@@ -753,6 +732,7 @@ export default function Home() {
             <GroupDetailView
               workspace={workspace}
               group={selectedGroup}
+              openSettings={() => { setEditingGroup(selectedGroup); setModal("group"); }}
               nets={nets}
               go={go}
               openNewExpense={openNewExpense}
@@ -835,45 +815,21 @@ export default function Home() {
         />
       )}
       {modal === "group" && (
-        <Modal
-          title="Create a group"
-          subtitle="Start a shared space for a trip, dinner, or house project."
+        <GroupEditor
+          workspace={workspace}
+          group={editingGroup}
           onClose={closeModal}
-        >
-          <div className="form-stack">
-            <label>
-              Group name
-              <input
-                autoFocus
-                value={groupName}
-                onChange={event => setGroupName(event.target.value)}
-                placeholder="e.g. Montreal weekend"
-              />
-            </label>
-            <label>
-              Group emoji
-              <div className="emoji-row">
-                {["✨", "🗾", "🍜", "🏡", "🎟️", "🌴"].map(emoji => (
-                  <button
-                    type="button"
-                    key={emoji}
-                    className={`emoji-option ${groupEmoji === emoji ? "selected" : ""}`}
-                    onClick={() => setGroupEmoji(emoji)}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            </label>
-            {formError && <FormError text={formError} />}
-            <button
-              className="button button-dark button-full"
-              onClick={handleCreateGroup}
-            >
-              Create group <ArrowRight size={16} />
-            </button>
-          </div>
-        </Modal>
+          onSave={(group, newMembers) => {
+            setWorkspace(current => ({
+              ...current,
+              members: [...current.members, ...newMembers],
+              groups: editingGroup ? current.groups.map(item => item.id === group.id ? group : item) : [group, ...current.groups],
+            }));
+            closeModal();
+            go("group", group.id);
+            notify(editingGroup ? "Group updated on this device." : "Demo group created.");
+          }}
+        />
       )}
       {modal === "invite" && (
         <InviteModal
@@ -1337,6 +1293,7 @@ function GroupDetailView({
   openEditExpense,
   openNewSettlement,
   openInvite,
+  openSettings,
 }: {
   workspace: Workspace;
   group: Group;
@@ -1346,6 +1303,7 @@ function GroupDetailView({
   openEditExpense: (expense: Expense) => void;
   openNewSettlement: (groupId?: string) => void;
   openInvite: () => void;
+  openSettings: () => void;
 }) {
   const groupExpenses = workspace.expenses
     .filter(expense => expense.groupId === group.id)
@@ -1359,14 +1317,16 @@ function GroupDetailView({
       <section className="group-hero">
         <div className="hero-emoji">{group.emoji}</div>
         <div className="hero-copy">
-          <p className="eyebrow">Shared group</p>
+          <p className="eyebrow">{group.type ?? "Other"} · {group.format ?? "ongoing"} · {group.currency ?? "CAD"}</p>
           <h1>{group.name}</h1>
+          {group.description && <p>{group.description}</p>}
           <p>
             {group.memberIds.length} members · {groupExpenses.length} expenses ·
             created {shortDate(group.createdAt)}
           </p>
         </div>
         <div className="hero-actions">
+          <button className="button button-outline" onClick={openSettings}><Settings2 size={16} /> Group settings</button>
           <button className="button button-outline" onClick={openInvite}>
             <Link2 size={16} /> Invite
           </button>
@@ -1442,7 +1402,7 @@ function GroupDetailView({
               <p className="eyebrow">People</p>
               <h2>{group.memberIds.length} members</h2>
             </div>
-            <button className="icon-button" onClick={openInvite}>
+            <button className="icon-button" onClick={openSettings} aria-label="Manage members">
               <Plus size={17} />
             </button>
           </div>

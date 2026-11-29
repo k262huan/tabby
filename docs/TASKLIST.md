@@ -1261,3 +1261,17 @@ These fixes do not complete the broader PRD phases. Server persistence, person-b
 ## Deployment visibility check — 2026-11-29
 
 Added the requested `roomies` demo group with four existing demo members: the current user (Alex Chen by default), Maya Singh, Liam Wong, and Zoe Martin. Existing saved workspaces receive the group without replacing expenses or profile edits, and repeated loads do not duplicate it. Verified new/existing workspace behavior, TypeScript, all 13 tests, and the client production build. This is demo data, not real invitations or shared account membership.
+
+## Demo milestone — Group management (2026-11-29)
+
+User-directed scope: defer Supabase and backend/account work; build interactive local demonstrations first. This overrides the backend-first sequence for the demo only, not the production acceptance criteria.
+
+- [x] Add a reusable local group editor for name, icon, type, temporary/ongoing format and description.
+- [x] Select existing demo people and create named demo members without sending invitations.
+- [x] Edit existing groups and preserve settings/membership after refresh.
+- [x] Prevent removal of the current user and people referenced by group expenses or repayments.
+- [x] Display CAD explicitly; keep currency selection deferred until balances support multiple currencies safely.
+
+Validation: TypeScript passed; all 16 tests passed; production client/server build passed. Browser checks created a group, added an existing and a new member, renamed the group, removed an unreferenced member, and verified persistence after reload. The build reports a client bundle-size warning; optimization remains follow-up work. Local browser test data was retained only in the localhost demo workspace.
+
+Still deferred: real invitations, shared accounts, server permissions, database persistence, group archiving, multi-currency balances, and all backend-dependent phase completion checks.

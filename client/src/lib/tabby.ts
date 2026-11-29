@@ -16,11 +16,18 @@ export type Member = {
   isCurrent?: boolean;
 };
 
+export const groupTypes = ["Trip", "Friends", "Siblings", "Family", "Roommates", "Colleagues", "Event", "Other"] as const;
+export type GroupType = typeof groupTypes[number];
+
 export type Group = {
   id: string;
   name: string;
   emoji: string;
   memberIds: string[];
+  type?: GroupType;
+  format?: "temporary" | "ongoing";
+  description?: string;
+  currency?: "CAD";
   inviteCode: string;
   createdAt: string;
 };
@@ -404,4 +411,11 @@ export function personalBalances(workspace: Workspace, memberId = CURRENT_MEMBER
 
 export function inviteLink(origin: string, code: string) {
   return `${origin}/join/${encodeURIComponent(code)}`;
+}
+
+export function memberHasGroupHistory(workspace: Workspace, groupId: string, memberId: string) {
+  return workspace.expenses.some(expense => expense.groupId === groupId &&
+    (expense.payerId === memberId || expense.participantIds.includes(memberId) || memberId in expense.shares)) ||
+    workspace.settlements.some(payment => payment.groupId === groupId &&
+      (payment.fromId === memberId || payment.toId === memberId));
 }
