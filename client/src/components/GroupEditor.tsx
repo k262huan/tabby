@@ -83,6 +83,7 @@ export default function GroupEditor({
     const now = new Date();
     onSave(
       {
+        archived: group?.archived ?? false,
         id: group?.id ?? newId("group"),
         inviteCode:
           group?.inviteCode ??

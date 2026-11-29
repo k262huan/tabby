@@ -1351,3 +1351,12 @@ Validation: TypeScript and production client build passed. Browser checks verifi
 Notifications now open their related combined repayment at a dedicated route and mark the notification read. The view displays the current status, participants, total and allocations, with a return to full history. Missing records show a browser-workspace availability message.
 
 Validation: TypeScript and production client build passed. Browser checks opened the exact rejected repayment from its notification and verified the same details after refresh. This remains local browser data, not a shareable cross-account payment record. Existing build warnings remain.
+
+## Demo milestone — Group archiving and exact-split convenience (2026-11-30)
+
+- Archive groups into a separate list and restore them, preserving financial records and balances.
+- Warn before archiving groups with outstanding balances or pending repayment requests.
+- Preserve archive status during group edits and label archived group details.
+- Prefill Exact amounts with cent-rounded equal shares when switching from another split mode. Re-clicking Exact preserves manual edits.
+
+Archiving organizes the groups list; it does not lock editing or remove debts from balances. Validation: TypeScript and all 36 automated tests passed, including archive/restore financial-record preservation. Production build passed with existing warnings. Browser verification remains pending: automatic approval review failed due to a usage limit before the browser action executed. Supabase remains deferred.

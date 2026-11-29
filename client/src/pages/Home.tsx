@@ -46,6 +46,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  setGroupArchived,
   activeBalances,
   personalBalances,
   inviteLink,
@@ -791,6 +792,9 @@ export default function Home() {
               workspace={workspace}
               nets={nets}
               go={go}
+              onArchive={(id, archived) =>
+                setWorkspace(current => setGroupArchived(current, id, archived))
+              }
               openNewExpense={openNewExpense}
               openCreate={() => {
                 setEditingGroup(undefined);
@@ -1078,7 +1082,7 @@ function DashboardView({
         <StatCard
           label="You owe"
           value={youOwe}
-          note={youOwe ? "Across your active groups" : "Nothing outstanding"}
+          note={youOwe ? "Across all your groups" : "Nothing outstanding"}
           tone="coral"
           icon={<ArrowUpRight size={18} />}
         />
@@ -1285,6 +1289,7 @@ function GroupsView({
   openNewExpense,
   openCreate,
   openJoin,
+  onArchive,
 }: {
   workspace: Workspace;
   nets: Record<string, number>;
@@ -1292,7 +1297,25 @@ function GroupsView({
   openNewExpense: (groupId?: string) => void;
   openCreate: () => void;
   openJoin: () => void;
+  onArchive: (id: string, archived: boolean) => void;
 }) {
+  const [showArchived, setShowArchived] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<Group | null>(null);
+  const visibleGroups = workspace.groups.filter(
+    group => Boolean(group.archived) === showArchived
+  );
+  const outstanding = archiveTarget
+    ? Object.values(calculateMemberNet(workspace, archiveTarget.id)).some(
+        net => Math.abs(net) >= 0.005
+      )
+    : false;
+  const pending = archiveTarget
+    ? (workspace.repaymentBatches ?? []).filter(
+        batch =>
+          batch.status === "pending" &&
+          batch.allocations.some(item => item.groupId === archiveTarget.id)
+      ).length
+    : 0;
   return (
     <>
       <section className="page-heading">
@@ -1312,8 +1335,40 @@ function GroupsView({
           </button>
         </div>
       </section>
+      <div className="flex flex-wrap gap-2 mb-5">
+        <button
+          className={
+            showArchived ? "button button-outline" : "button button-dark"
+          }
+          aria-pressed={!showArchived}
+          onClick={() => setShowArchived(false)}
+        >
+          Active groups (
+          {workspace.groups.filter(group => !group.archived).length})
+        </button>
+        <button
+          className={
+            showArchived ? "button button-dark" : "button button-outline"
+          }
+          aria-pressed={showArchived}
+          onClick={() => setShowArchived(true)}
+        >
+          Archived groups (
+          {workspace.groups.filter(group => group.archived).length})
+        </button>
+      </div>
+      {!visibleGroups.length && (
+        <EmptyState
+          title={showArchived ? "No archived groups" : "No active groups"}
+          body={
+            showArchived
+              ? "Finished groups will appear here after archiving."
+              : "Create a group or restore one from Archived groups."
+          }
+        />
+      )}
       <section className="group-list">
-        {workspace.groups.map(group => {
+        {visibleGroups.map(group => {
           const balance = nets[CURRENT_MEMBER_ID] ?? 0;
           const groupNets = calculateMemberNet(workspace, group.id);
           const groupBalance = groupNets[CURRENT_MEMBER_ID] ?? 0;
@@ -1325,7 +1380,10 @@ function GroupsView({
               key={group.id}
               onClick={() => go("group", group.id)}
               onKeyDown={event => {
-                if (event.key === "Enter" || event.key === " ") {
+                if (
+                  event.target === event.currentTarget &&
+                  (event.key === "Enter" || event.key === " ")
+                ) {
                   event.preventDefault();
                   go("group", group.id);
                 }
@@ -1374,6 +1432,16 @@ function GroupsView({
                 <small>{groupBalance >= 0 ? "owed to you" : "you owe"}</small>
               </div>
               <button
+                className="button button-outline"
+                onClick={event => {
+                  event.stopPropagation();
+                  if (group.archived) onArchive(group.id, false);
+                  else setArchiveTarget(group);
+                }}
+              >
+                {group.archived ? "Restore" : "Archive"}
+              </button>
+              <button
                 className="quick-add"
                 title="Add expense"
                 onClick={event => {
@@ -1387,6 +1455,51 @@ function GroupsView({
           );
         })}
       </section>
+      {archiveTarget && (
+        <Modal
+          title={"Archive " + archiveTarget.name + "?"}
+          subtitle="Move this group out of your active list."
+          onClose={() => setArchiveTarget(null)}
+        >
+          <div className="space-y-4">
+            <p>
+              Expenses, balances and repayment history stay available. Archived
+              groups still count toward what you owe and are owed, and you can
+              restore them anytime.
+            </p>
+            {(outstanding || pending > 0) && (
+              <p
+                role="alert"
+                className="rounded-xl bg-amber-50 p-4 text-amber-950"
+              >
+                {outstanding
+                  ? "This group has outstanding balances. Archiving does not settle them. "
+                  : ""}
+                {pending > 0
+                  ? pending + " repayment request(s) still await confirmation."
+                  : ""}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="button button-outline"
+                onClick={() => setArchiveTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="button button-dark"
+                onClick={() => {
+                  onArchive(archiveTarget.id, true);
+                  setArchiveTarget(null);
+                }}
+              >
+                Archive group
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       <div className="join-prompt">
         <div className="join-prompt-icon">
           <Link2 size={19} />
@@ -1441,6 +1554,9 @@ function GroupDetailView({
             {group.currency ?? "CAD"}
           </p>
           <h1>{group.name}</h1>
+          {group.archived && (
+            <p>Archived · Restore from My groups → Archived groups.</p>
+          )}
           {group.description && <p>{group.description}</p>}
           <p>
             {group.memberIds.length} members · {groupExpenses.length} expenses ·
@@ -1895,7 +2011,7 @@ function SettlementsView({
                 {money(Math.abs(nets.you ?? 0))}
               </span>
             </h2>
-            <p>Based on every expense and repayment in your active groups.</p>
+            <p>Based on every expense and repayment in all your groups.</p>
           </div>
         </div>
         <div className="settlement-stat">
@@ -2289,7 +2405,29 @@ function ExpenseModal({
               </button>
               <button
                 className={draft.splitType === "custom" ? "active" : ""}
-                onClick={() => update({ splitType: "custom" })}
+                onClick={() => {
+                  if (draft.splitType === "custom") return;
+                  let customShares = Object.fromEntries(
+                    draft.participantIds.map(id => [id, ""])
+                  );
+                  try {
+                    const equalShares = calculateSplit(
+                      draft.total,
+                      draft.participantIds,
+                      "equal",
+                      {}
+                    );
+                    customShares = Object.fromEntries(
+                      Object.entries(equalShares).map(([id, amount]) => [
+                        id,
+                        amount.toFixed(2),
+                      ])
+                    );
+                  } catch {
+                    // Leave fields empty until a valid total and participants are supplied.
+                  }
+                  update({ splitType: "custom", customShares });
+                }}
               >
                 Exact
               </button>
