@@ -37,14 +37,11 @@ export default function PaymentHistory({
       : (workspace.members.find(member => member.id === id)?.name ??
         "Former member");
   return (
-    <section className="panel p-5 space-y-4">
-      <div className="flex flex-wrap justify-between gap-3">
+    <section className="panel payment-history-panel">
+      <div className="payment-panel-heading">
         <div>
           <h2>{isDetail ? "Repayment details" : "Payment history"}</h2>
-          <p>
-            Each repayment appears once, including payments across several
-            groups. All amounts are CAD.
-          </p>
+          <p>Track payments and their group breakdowns · CAD</p>
         </div>
         <button className="button button-outline" onClick={onBalances}>
           Manage repayments
@@ -60,7 +57,7 @@ export default function PaymentHistory({
       )}
       {!isDetail && (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="payment-filter-grid">
             <label>
               Status
               <select
@@ -137,9 +134,9 @@ export default function PaymentHistory({
       {records.map(item => (
         <article
           key={(item.legacy ? "legacy:" : "batch:") + item.id}
-          className="border-t pt-4 space-y-2"
+          className="payment-record"
         >
-          <div className="flex flex-wrap justify-between gap-2">
+          <div className="payment-record-heading">
             <strong>
               {name(item.fromId)} → {name(item.toId)}
             </strong>
@@ -152,15 +149,15 @@ export default function PaymentHistory({
               )}
             </strong>
           </div>
-          <p>
-            {statuses[item.status]}
-            {item.legacy
-              ? " · Legacy entry (recorded immediately)"
-              : " · Demo"}{" "}
+          <p className="payment-meta">
+            <span className={"payment-status status-" + item.status}>
+              {statuses[item.status]}
+            </span>
+            {item.legacy ? " · Legacy entry (recorded immediately)" : " · Demo"}{" "}
             · {item.date}
           </p>
           {item.note && <p>{item.note}</p>}
-          <ul>
+          <ul className="allocation-list">
             {item.allocations.map(allocation => (
               <li key={allocation.groupId}>
                 {workspace.groups.find(group => group.id === allocation.groupId)
@@ -169,9 +166,7 @@ export default function PaymentHistory({
               </li>
             ))}
           </ul>
-          <p className="text-sm text-muted-foreground">
-            Payment method: not recorded
-          </p>
+
           {item.status === "pending" && (
             <button className="button button-soft" onClick={onBalances}>
               Review pending repayment

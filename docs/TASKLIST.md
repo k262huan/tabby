@@ -1360,3 +1360,13 @@ Validation: TypeScript and production client build passed. Browser checks opened
 - Prefill Exact amounts with cent-rounded equal shares when switching from another split mode. Re-clicking Exact preserves manual edits.
 
 Archiving organizes the groups list; it does not lock editing or remove debts from balances. Validation: TypeScript and all 36 automated tests passed, including archive/restore financial-record preservation. Production build passed with existing warnings. Browser verification remains pending: automatic approval review failed due to a usage limit before the browser action executed. Supabase remains deferred.
+
+## UI review — Hierarchy and responsive layouts (2026-11-30)
+
+Reorganized Balances into separate owed/owing summaries, person cards and pending confirmations; completed requests remain in Payment history. Settlements now emphasizes request counts, readable filters, status badges, totals and allocations. Removed the redundant net-balance callout.
+
+Fixed group Archive/+ overlap with a normal-flow action row. Replaced the long template explanation with a compact secondary save row. Collapsed expense-history filters so records appear immediately. Improved mobile button wrapping, input sizes, focus indicators and navigation labels; the profile avatar is now an accessible settings shortcut.
+
+Visual review also found transparent Radix dialog backgrounds and vertically stacked checkbox labels. Shared dialog surfaces and group/repayment checkbox layouts now render correctly.
+
+Validation: all 36 regression tests passed; TypeScript and final production build passed. Browser review covered desktop Balances, Settlements, Groups and group settings, plus 390px mobile overview, groups, group detail, history, profile, notifications, balances, expense editor and repayment dialog. Verified category/template layout, non-overlapping group actions and opaque dialogs. This is a review of the main routes and key forms, not a claim that every possible data/state combination has been tested. Existing config-script and bundle-size warnings remain.

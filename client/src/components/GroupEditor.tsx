@@ -202,7 +202,7 @@ export default function GroupEditor({
                       memberHasGroupHistory(workspace, group.id, member.id)
                   );
                 return (
-                  <label key={member.id} className="flex items-center gap-3">
+                  <label key={member.id} className="repayment-group-toggle">
                     <input
                       type="checkbox"
                       style={{ width: 18, height: 18 }}

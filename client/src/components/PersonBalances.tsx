@@ -119,16 +119,40 @@ export default function PersonBalances({
           </button>
         </div>
       </section>
-      <p className="field-hint">
-        Local demo only. No money is transferred. Suggestions simplify each
-        group's balances; opposite directions stay separate.
-      </p>
+      <section className="finance-summary">
+        <div className="finance-stat">
+          <span>You owe</span>
+          <strong className="negative-text">
+            {money(
+              debts
+                .filter(item => item.fromId === CURRENT_MEMBER_ID)
+                .reduce((sum, item) => sum + item.cents, 0) / 100
+            )}
+          </strong>
+          <small>Across all groups · CAD</small>
+        </div>
+        <div className="finance-stat">
+          <span>Owed to you</span>
+          <strong className="positive-text">
+            {money(
+              debts
+                .filter(item => item.toId === CURRENT_MEMBER_ID)
+                .reduce((sum, item) => sum + item.cents, 0) / 100
+            )}
+          </strong>
+          <small>Across all groups · CAD</small>
+        </div>
+      </section>
+      <div className="section-intro">
+        <h2>Balances by person</h2>
+        <p>Choose a person to combine repayments across groups.</p>
+      </div>
       {error && !recipient && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      <section className="space-y-4 mt-4">
+      <section className="person-balance-grid">
         {!people.length && (
           <div className="panel p-6">
             <h2>All settled</h2>
@@ -143,9 +167,18 @@ export default function PersonBalances({
             item => item.toId === CURRENT_MEMBER_ID && item.fromId === id
           );
           return (
-            <article className="panel p-6" key={id}>
-              <h2 className="text-xl font-semibold">{name(id)}</h2>
-              <p>
+            <article className="panel person-balance-card" key={id}>
+              <div className="person-card-heading">
+                <span className="person-monogram" aria-hidden="true">
+                  {name(id)
+                    .split(" ")
+                    .map(part => part[0])
+                    .slice(0, 2)
+                    .join("")}
+                </span>
+                <h3>{name(id)}</h3>
+              </div>
+              <p className="person-totals">
                 You owe{" "}
                 {money(
                   outgoing.reduce((sum, item) => sum + item.cents, 0) / 100
@@ -155,7 +188,7 @@ export default function PersonBalances({
                   incoming.reduce((sum, item) => sum + item.cents, 0) / 100
                 )}
               </p>
-              <ul className="my-4 space-y-2">
+              <ul className="allocation-list">
                 {[...outgoing, ...incoming].map(item => (
                   <li key={`${item.groupId}:${item.fromId}`}>
                     <strong>{groupName(item.groupId)}</strong> ·{" "}
@@ -189,72 +222,85 @@ export default function PersonBalances({
                     setError("");
                   }}
                 >
-                  Choose groups to repay
+                  Repay
                 </button>
               )}
             </article>
           );
         })}
       </section>
-      <section className="panel p-6 mt-6">
-        <h2 className="text-xl font-semibold">Combined repayment history</h2>
+      <section className="panel pending-panel">
+        <h2 className="text-xl font-semibold">Awaiting confirmation</h2>
         <p className="field-hint">
           Simulate the recipient's receipt to finish a pending demo repayment.
         </p>
-        {!workspace.repaymentBatches?.length && (
-          <p>No combined repayments yet.</p>
+        {!workspace.repaymentBatches?.some(
+          batch => batch.status === "pending"
+        ) && (
+          <p className="quiet-empty">
+            You're up to date. No repayments need confirmation.
+          </p>
         )}
-        {workspace.repaymentBatches?.map(batch => (
-          <article key={batch.id} className="border-t py-4 mt-3">
-            <strong>
-              {name(batch.fromId)} → {name(batch.toId)} ·{" "}
-              {money(
-                batch.allocations.reduce((sum, item) => sum + item.cents, 0) /
-                  100
+        {workspace.repaymentBatches
+          ?.filter(batch => batch.status === "pending")
+          .map(batch => (
+            <article key={batch.id} className="border-t py-4 mt-3">
+              <strong>
+                {name(batch.fromId)} → {name(batch.toId)} ·{" "}
+                {money(
+                  batch.allocations.reduce((sum, item) => sum + item.cents, 0) /
+                    100
+                )}
+              </strong>
+              <p>
+                {batch.status === "pending"
+                  ? "Pending confirmation"
+                  : batch.status === "confirmed"
+                    ? "Confirmed (simulated)"
+                    : batch.status === "rejected"
+                      ? "Payment not received (simulated)"
+                      : "Cancelled"}{" "}
+                · {batch.date}
+              </p>
+              <ul>
+                {batch.allocations.map(item => (
+                  <li key={item.groupId}>
+                    {groupName(item.groupId)}: {money(item.cents / 100)}
+                  </li>
+                ))}
+              </ul>
+              {batch.status === "pending" && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <button
+                    className="button button-soft"
+                    onClick={() => transition(batch.id, "confirmed")}
+                  >
+                    Simulate receipt by {name(batch.toId)}
+                  </button>
+                  <button
+                    className="button button-outline"
+                    onClick={() => transition(batch.id, "cancelled")}
+                  >
+                    Cancel request
+                  </button>
+                  <button
+                    className="button button-outline"
+                    onClick={() => transition(batch.id, "rejected")}
+                  >
+                    Simulate payment not received
+                  </button>
+                </div>
               )}
-            </strong>
-            <p>
-              {batch.status === "pending"
-                ? "Pending confirmation"
-                : batch.status === "confirmed"
-                  ? "Confirmed (simulated)"
-                  : batch.status === "rejected"
-                    ? "Payment not received (simulated)"
-                    : "Cancelled"}{" "}
-              · {batch.date}
-            </p>
-            <ul>
-              {batch.allocations.map(item => (
-                <li key={item.groupId}>
-                  {groupName(item.groupId)}: {money(item.cents / 100)}
-                </li>
-              ))}
-            </ul>
-            {batch.status === "pending" && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                <button
-                  className="button button-soft"
-                  onClick={() => transition(batch.id, "confirmed")}
-                >
-                  Simulate receipt by {name(batch.toId)}
-                </button>
-                <button
-                  className="button button-outline"
-                  onClick={() => transition(batch.id, "cancelled")}
-                >
-                  Cancel request
-                </button>
-                <button
-                  className="button button-outline"
-                  onClick={() => transition(batch.id, "rejected")}
-                >
-                  Simulate payment not received
-                </button>
-              </div>
-            )}
-          </article>
-        ))}
+            </article>
+          ))}
+        <button className="button button-outline" onClick={onHistory}>
+          View payment history
+        </button>
       </section>
+      <p className="finance-footnote">
+        Repayments are recorded here; no money is transferred. Receipt
+        confirmation is simulated in this demo.
+      </p>
       {recipient && (
         <Dialog
           open
@@ -293,7 +339,7 @@ export default function PersonBalances({
             <div className="form-stack">
               {selectedDebts.map(item => (
                 <div key={item.groupId} className="border-b pb-3">
-                  <label className="flex gap-2 items-center">
+                  <label className="repayment-group-toggle">
                     <input
                       type="checkbox"
                       style={{ width: 18, height: 18 }}

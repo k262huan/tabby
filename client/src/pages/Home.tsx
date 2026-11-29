@@ -710,14 +710,18 @@ export default function Home() {
             </strong>
           </div>
           <div className="topbar-actions">
-            <div className="top-avatar">
+            <button
+              className="top-avatar"
+              aria-label="Profile and settings"
+              onClick={() => go("profile")}
+            >
               <Avatar
                 name={workspace.profile.name}
                 initials={workspace.profile.initials}
                 color={currentMember.color}
                 size="sm"
               />
-            </div>
+            </button>
           </div>
         </header>
 
@@ -841,12 +845,18 @@ export default function Home() {
                 <span>
                   {item.label === "Overview"
                     ? "Home"
-                    : item.label.split(" ")[0]}
+                    : item.key === "groups"
+                      ? "Groups"
+                      : item.label}
                 </span>
               </button>
             );
           })}
-          <button className="mobile-add" onClick={() => openNewExpense()}>
+          <button
+            className="mobile-add"
+            aria-label="Add expense"
+            onClick={() => openNewExpense()}
+          >
             <Plus size={21} />
           </button>
         </nav>
@@ -1400,26 +1410,29 @@ function GroupsView({
                 </strong>
                 <small>{groupBalance >= 0 ? "owed to you" : "you owe"}</small>
               </div>
-              <button
-                className="button button-outline"
-                onClick={event => {
-                  event.stopPropagation();
-                  if (group.archived) onArchive(group.id, false);
-                  else setArchiveTarget(group);
-                }}
-              >
-                {group.archived ? "Restore" : "Archive"}
-              </button>
-              <button
-                className="quick-add"
-                title="Add expense"
-                onClick={event => {
-                  event.stopPropagation();
-                  openNewExpense(group.id);
-                }}
-              >
-                <Plus size={17} />
-              </button>
+              <div className="group-card-actions">
+                <button
+                  className="button button-outline"
+                  onClick={event => {
+                    event.stopPropagation();
+                    if (group.archived) onArchive(group.id, false);
+                    else setArchiveTarget(group);
+                  }}
+                >
+                  {group.archived ? "Restore" : "Archive"}
+                </button>
+                <button
+                  className="quick-add"
+                  title="Add expense"
+                  aria-label={"Add expense to " + group.name}
+                  onClick={event => {
+                    event.stopPropagation();
+                    openNewExpense(group.id);
+                  }}
+                >
+                  <Plus size={17} />
+                </button>
+              </div>
             </div>
           );
         })}
@@ -1799,11 +1812,14 @@ function HistoryView({
           <Clipboard size={16} /> Print / Save PDF
         </button>
       </section>
-      <section className="panel p-5 mb-5 space-y-4">
-        <div className="filter-title">
+      <details className="panel history-filters">
+        <summary className="filter-title">
           <Filter size={16} />
-          <strong>Filter history</strong>
-        </div>
+          <strong>Search &amp; filter</strong>
+          <span className="filter-summary-count">
+            {expenses.length} results
+          </span>
+        </summary>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label>
             Search descriptions
@@ -1909,7 +1925,7 @@ function HistoryView({
             Clear filters
           </button>
         </div>
-      </section>
+      </details>
       <section className="panel history-panel">
         {expenses.length ? (
           expenses.map(expense => (
@@ -1963,35 +1979,25 @@ function SettlementsView({
           <Plus size={17} /> Record repayment
         </button>
       </section>
-      <section className="settlement-overview">
-        <div className="settlement-callout">
-          <div className="callout-icon">
-            <Wallet size={20} />
-          </div>
-          <div>
-            <p className="eyebrow">Your position</p>
-            <h2>
-              {(nets.you ?? 0) >= 0 ? "You are owed" : "You owe"}{" "}
-              <span
-                className={
-                  (nets.you ?? 0) >= 0 ? "positive-text" : "negative-text"
-                }
-              >
-                {money(Math.abs(nets.you ?? 0))}
-              </span>
-            </h2>
-            <p>Based on every expense and repayment in all your groups.</p>
-          </div>
+      <section className="finance-summary">
+        <div className="finance-stat">
+          <span>Awaiting confirmation</span>
+          <strong>
+            {workspace.repaymentBatches?.filter(
+              item => item.status === "pending"
+            ).length ?? 0}
+          </strong>
+          <small>Requests still open</small>
         </div>
-        <div className="settlement-stat">
-          <span>Repayments logged</span>
+        <div className="finance-stat">
+          <span>Completed repayments</span>
           <strong>
             {repayments.length +
               (workspace.repaymentBatches?.filter(
                 item => item.status === "confirmed"
               ).length ?? 0)}
           </strong>
-          <small>Nothing is double-counted</small>
+          <small>Recorded across all groups</small>
         </div>
       </section>
       <PaymentHistory workspace={workspace} onBalances={onBalances} />
@@ -2513,17 +2519,19 @@ function ExpenseModal({
           </div>
         </fieldset>
 
-        <button
-          className="button button-outline"
-          onClick={onSaveTemplate}
-          disabled={Boolean(splitError)}
-        >
-          Save as template
-        </button>
-        <p className="text-sm text-muted-foreground">
-          Saves the description, amount, group, payer, participants, category
-          and split. Does not record an expense.
-        </p>
+        <div className="template-save-row">
+          <div>
+            <strong>Use this expense again</strong>
+            <p>Save a reusable template for next time.</p>
+          </div>
+          <button
+            className="button button-outline"
+            onClick={onSaveTemplate}
+            disabled={Boolean(splitError)}
+          >
+            Save as template
+          </button>
+        </div>
         {error && <FormError text={error} />}
         <div className="modal-actions">
           {onDelete ? (

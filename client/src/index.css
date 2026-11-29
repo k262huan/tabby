@@ -2117,3 +2117,427 @@ select:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Consistent hierarchy for finances, cards and forms. */
+.finance-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.finance-stat {
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.finance-stat > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.finance-stat strong {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.finance-stat small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.section-intro {
+  margin-bottom: 16px;
+}
+.section-intro h2,
+.payment-panel-heading h2,
+.pending-panel h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.section-intro p,
+.payment-panel-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.person-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.person-balance-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.person-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.person-card-heading h3 {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.person-monogram {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--mint-soft);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.person-totals {
+  font-size: 14px;
+  font-weight: 600;
+}
+.allocation-list {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: #f7f9f8;
+  border-radius: 10px;
+  list-style: none;
+  color: #52636a;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.person-balance-card > .button {
+  align-self: flex-start;
+  margin-top: auto;
+  min-width: 100px;
+}
+.pending-panel {
+  padding: 24px;
+  margin-top: 28px;
+}
+.pending-panel > .button {
+  margin-top: 16px;
+}
+.quiet-empty {
+  padding: 20px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.finance-footnote {
+  margin: 16px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.payment-history-panel {
+  padding: 24px;
+}
+.payment-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.payment-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.payment-filter-grid label,
+.panel label {
+  min-width: 0;
+}
+.payment-filter-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.panel select,
+.panel input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: white;
+  color: var(--ink);
+  max-width: 100%;
+}
+.payment-record {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+}
+.payment-record:last-child {
+  padding-bottom: 0;
+}
+.payment-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 15px;
+}
+.payment-record-heading strong:first-child {
+  overflow-wrap: anywhere;
+}
+.payment-record-heading strong:last-child {
+  white-space: nowrap;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.payment-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.8;
+}
+.payment-status {
+  display: inline-flex;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.status-confirmed {
+  background: #e9f6ef;
+  color: #26734c;
+}
+.status-pending {
+  background: #fff4dc;
+  color: #885a0b;
+}
+.status-rejected {
+  background: #fff0ed;
+  color: #9d4437;
+}
+.status-cancelled {
+  background: #edf0f2;
+  color: #53636b;
+}
+.group-list-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  min-height: 0;
+  gap: 14px;
+}
+.group-list-card .group-info {
+  max-width: none;
+}
+.group-list-card .group-card-balance {
+  position: static;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.group-card-balance strong {
+  font-size: 20px;
+}
+.group-card-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.group-list-card .quick-add {
+  position: static;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.group-card-actions .button {
+  min-height: 40px;
+}
+.group-name-line h2 {
+  overflow-wrap: anywhere;
+}
+.template-save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.template-save-row strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.template-save-row p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.template-save-row .button {
+  flex-shrink: 0;
+}
+.page-heading > div {
+  min-width: 0;
+}
+.heading-actions,
+.hero-actions {
+  flex-wrap: wrap;
+}
+.button {
+  white-space: normal;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid #85b6ff;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .person-balance-grid {
+    grid-template-columns: 1fr;
+  }
+  .finance-summary {
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .finance-stat {
+    padding: 18px 14px;
+  }
+  .finance-stat strong {
+    font-size: 26px;
+  }
+  .payment-panel-heading {
+    flex-direction: column;
+  }
+  .payment-history-panel,
+  .pending-panel {
+    padding: 18px;
+  }
+  .payment-filter-grid {
+    grid-template-columns: 1fr;
+  }
+  .template-save-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .template-save-row .button {
+    width: 100%;
+  }
+  .modal-actions > div {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel select,
+  .panel input:not([type="checkbox"]):not([type="radio"]),
+  .expense-form input:not([type="radio"]),
+  .expense-form select {
+    font-size: 16px;
+  }
+}
+.history-filters {
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.history-filters summary {
+  cursor: pointer;
+  min-height: 26px;
+}
+.history-filters[open] summary {
+  margin-bottom: 20px;
+}
+.history-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.filter-summary-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 500;
+}
+.history-filters > .flex {
+  margin-top: 16px;
+}
+@media (max-width: 700px) {
+  .finance-stat > span {
+    min-height: 36px;
+  }
+  .form-section-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-actions .button {
+    min-height: 44px;
+  }
+}
+.topbar-actions .top-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+}
+[data-slot="dialog-content"] {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(20, 40, 50, 0.2);
+}
+[data-slot="dialog-title"] {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  padding-right: 22px;
+}
+[data-slot="dialog-description"] {
+  color: #6c7d84;
+  font-size: 13px;
+  line-height: 1.6;
+}
+[data-slot="dialog-header"] {
+  text-align: left;
+}
+.form-stack label.repayment-group-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.form-stack .repayment-group-toggle input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: #233d4d;
+}
+.form-stack textarea {
+  width: 100%;
+  padding: 10px 12px;
+  min-height: 90px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  [data-slot="dialog-content"] .form-stack input:not([type="checkbox"]),
+  [data-slot="dialog-content"] .form-stack select {
+    font-size: 16px;
+  }
+}
