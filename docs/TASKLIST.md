@@ -1321,3 +1321,11 @@ Local demo only. Legacy entries are labelled as immediately recorded; payment me
 - [x] Display a validation message for reversed date ranges.
 
 Validation: TypeScript, all 34 existing regression tests and the production client build passed. Browser checks verified uppercase/whitespace search, combined payer filtering, empty results, clearing filters, same-day date boundaries and reversed-date feedback. Existing build warnings remain. These are local view filters; they do not change stored expense records or add backend dependencies.
+
+## Demo milestone — Expanded expense categories (2026-11-29)
+
+- [x] Add Groceries, Utilities, Activities and Other expenses alongside the existing categories.
+- [x] Provide distinct icons and colors in expense rows.
+- [x] Make all categories available in the expense editor and history filters.
+
+Validation: TypeScript, all 34 existing tests and the production client build passed. Browser verification changed a local test expense to Utilities, saved it, refreshed and filtered it successfully. Existing saved categories remain compatible; no backend work was added. Existing build warnings remain.

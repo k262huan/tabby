@@ -3,7 +3,11 @@ export type Category =
   | "transportation"
   | "accommodation"
   | "shopping"
-  | "entertainment";
+  | "entertainment"
+  | "groceries"
+  | "utilities"
+  | "activities"
+  | "other";
 
 export type SplitType = "equal" | "custom" | "percentage";
 
@@ -104,6 +108,10 @@ export const categoryLabels: Record<Category, string> = {
   accommodation: "Accommodation",
   shopping: "Shopping",
   entertainment: "Entertainment",
+  groceries: "Groceries",
+  utilities: "Utilities",
+  activities: "Activities",
+  other: "Other expenses",
 };
 
 export const categoryColors: Record<Category, string> = {
@@ -112,6 +120,10 @@ export const categoryColors: Record<Category, string> = {
   accommodation: "#C69CF3",
   shopping: "#F18D9A",
   entertainment: "#70D2BD",
+  groceries: "#A3C97A",
+  utilities: "#F2C96D",
+  activities: "#A6A0E8",
+  other: "#A2B1BC",
 };
 
 const currentYear = new Date().getFullYear();

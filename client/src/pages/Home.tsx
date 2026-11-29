@@ -8,6 +8,10 @@ import { useLocation } from "wouter";
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import {
+  ShoppingBasket,
+  Lightbulb,
+  Bike,
+  Shapes,
   AlertCircle,
   ArrowDownLeft,
   ArrowLeft,
@@ -105,6 +109,10 @@ const categoryIcons: Record<Category, typeof Utensils> = {
   accommodation: Plane,
   shopping: WalletCards,
   entertainment: Sparkles,
+  groceries: ShoppingBasket,
+  utilities: Lightbulb,
+  activities: Bike,
+  other: Shapes,
 };
 
 const navItems: {
