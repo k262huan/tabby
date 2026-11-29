@@ -1312,3 +1312,12 @@ Scope: local browser demo, CAD only, no money transfers or real notifications. R
 Validation: TypeScript passed, all 34 automated tests passed, and the production client build succeeded. Browser checks verified centralized records, rejection filtering, combined direction filtering, empty results, and clearing filters. Existing build warnings remain unchanged.
 
 Local demo only. Legacy entries are labelled as immediately recorded; payment methods are shown as not recorded rather than inferred. No backend or authorization work was added, and full Phase 10 completion remains pending.
+
+## Demo milestone — Expense search and filters (2026-11-29)
+
+- [x] Search expense descriptions without case or surrounding-whitespace sensitivity.
+- [x] Combine category, member involvement, payer, group and inclusive date-range filters.
+- [x] Show matching expense count and total, clear all filters, and explain empty results.
+- [x] Display a validation message for reversed date ranges.
+
+Validation: TypeScript, all 34 existing regression tests and the production client build passed. Browser checks verified uppercase/whitespace search, combined payer filtering, empty results, clearing filters, same-day date boundaries and reversed-date feedback. Existing build warnings remain. These are local view filters; they do not change stored expense records or add backend dependencies.

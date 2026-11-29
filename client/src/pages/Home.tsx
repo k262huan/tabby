@@ -1596,8 +1596,24 @@ function HistoryView({
   setMember: (value: string) => void;
   openEditExpense: (expense: Expense) => void;
 }) {
+  const [query, setQuery] = useState("");
+  const [payer, setPayer] = useState("all");
+  const [group, setGroup] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const invalidDates = Boolean(fromDate && toDate && fromDate > toDate);
   const expenses = [...workspace.expenses]
+    .filter(expense => !invalidDates)
+    .filter(expense =>
+      expense.description
+        .toLocaleLowerCase()
+        .includes(query.trim().toLocaleLowerCase())
+    )
     .filter(expense => category === "all" || expense.category === category)
+    .filter(expense => payer === "all" || expense.payerId === payer)
+    .filter(expense => group === "all" || expense.groupId === group)
+    .filter(expense => !fromDate || expense.date >= fromDate)
+    .filter(expense => !toDate || expense.date <= toDate)
     .filter(
       expense =>
         member === "all" ||
@@ -1605,6 +1621,15 @@ function HistoryView({
         expense.payerId === member
     )
     .sort((a, b) => b.date.localeCompare(a.date));
+  function clearFilters() {
+    setQuery("");
+    setPayer("all");
+    setGroup("all");
+    setFromDate("");
+    setToDate("");
+    setCategory("all");
+    setMember("all");
+  }
   return (
     <>
       <section className="page-heading">
@@ -1622,38 +1647,116 @@ function HistoryView({
           <Clipboard size={16} /> Print / Save PDF
         </button>
       </section>
-      <section className="filter-bar">
+      <section className="panel p-5 mb-5 space-y-4">
         <div className="filter-title">
           <Filter size={16} />
           <strong>Filter history</strong>
         </div>
-        <select
-          value={category}
-          onChange={event =>
-            setCategory(event.target.value as "all" | Category)
-          }
-        >
-          <option value="all">All categories</option>
-          {Object.entries(categoryLabels).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          value={member}
-          onChange={event => setMember(event.target.value)}
-        >
-          <option value="all">All members</option>
-          {workspace.members.map(item => (
-            <option key={item.id} value={item.id}>
-              {item.id === CURRENT_MEMBER_ID ? "You" : item.name}
-            </option>
-          ))}
-        </select>
-        <span className="filter-result">
-          {expenses.length} result{expenses.length === 1 ? "" : "s"}
-        </span>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label>
+            Search descriptions
+            <input
+              className="w-full"
+              type="search"
+              placeholder="Search expenses"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+            />
+          </label>
+          <label>
+            Category
+            <select
+              className="w-full"
+              value={category}
+              onChange={event =>
+                setCategory(event.target.value as "all" | Category)
+              }
+            >
+              <option value="all">All categories</option>
+              {Object.entries(categoryLabels).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Member involved
+            <select
+              className="w-full"
+              value={member}
+              onChange={event => setMember(event.target.value)}
+            >
+              <option value="all">All members</option>
+              {workspace.members.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.id === CURRENT_MEMBER_ID ? "You" : item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Paid by
+            <select
+              className="w-full"
+              value={payer}
+              onChange={event => setPayer(event.target.value)}
+            >
+              <option value="all">Any payer</option>
+              {workspace.members.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.id === CURRENT_MEMBER_ID ? "You" : item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Group
+            <select
+              className="w-full"
+              value={group}
+              onChange={event => setGroup(event.target.value)}
+            >
+              <option value="all">All groups</option>
+              {workspace.groups.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From date
+            <input
+              className="w-full"
+              type="date"
+              value={fromDate}
+              onChange={event => setFromDate(event.target.value)}
+            />
+          </label>
+          <label>
+            Through date
+            <input
+              className="w-full"
+              type="date"
+              value={toDate}
+              onChange={event => setToDate(event.target.value)}
+            />
+          </label>
+        </div>
+        {invalidDates && (
+          <p role="alert">Choose an end date on or after the start date.</p>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <span aria-live="polite">
+            {expenses.length} result{expenses.length === 1 ? "" : "s"} ·{" "}
+            {money(expenses.reduce((sum, expense) => sum + expense.amount, 0))}{" "}
+            CAD in matching expenses
+          </span>
+          <button className="button button-outline" onClick={clearFilters}>
+            Clear filters
+          </button>
+        </div>
       </section>
       <section className="panel history-panel">
         {expenses.length ? (
@@ -1669,7 +1772,7 @@ function HistoryView({
         ) : (
           <EmptyState
             title="No expenses match"
-            body="Try a different category or member filter."
+            body="Try changing your search or filters, or clear them to see all expenses."
           />
         )}
       </section>
