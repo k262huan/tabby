@@ -50,6 +50,7 @@ export type Expense = {
   id: string;
   groupId: string;
   description: string;
+  notes?: string;
   amount: number;
   date: string;
   payerId: string;
@@ -58,6 +59,16 @@ export type Expense = {
   category: Category;
   splitType: SplitType;
   percentages?: Record<string, number>;
+};
+
+export type ExpensePlaceholder = {
+  id: string;
+  groupId: string;
+  description: string;
+  notes: string;
+  date: string;
+  payerId: string;
+  amount?: number;
 };
 
 export type RepaymentBatch = {
@@ -85,6 +96,7 @@ export type ExpenseTemplate = Omit<Expense, "date">;
 
 export type Workspace = {
   expenseTemplates?: ExpenseTemplate[];
+  expensePlaceholders?: ExpensePlaceholder[];
   profile: {
     name: string;
     email: string;
@@ -167,6 +179,7 @@ const members: Member[] = [
 const allMembers = ["you", "maya", "liam", "zoe"];
 
 export const seedWorkspace: Workspace = {
+  expensePlaceholders: [],
   profile: {
     name: "Alex Chen",
     email: "alex.chen@example.com",

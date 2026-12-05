@@ -2555,3 +2555,47 @@ select:focus-visible {
     min-height: 44px;
   }
 }
+
+/* Shared expenses spreadsheet */
+.spreadsheet-panel { overflow: hidden; }
+.spreadsheet-toolbar { align-items: flex-start; }
+.spreadsheet-toolbar .lede { max-width: 560px; }
+.spreadsheet-scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+.spreadsheet-table { min-width: 980px; }
+.spreadsheet-header, .spreadsheet-row { display: grid; grid-template-columns: minmax(220px, 1.7fr) 135px 125px 125px 105px 105px 100px; gap: 10px; align-items: center; }
+.spreadsheet-header { padding: 0 10px 11px; border-bottom: 1px solid var(--line); color: #9aa9aa; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.spreadsheet-row { min-height: 70px; padding: 10px; border-bottom: 1px solid #eef1ed; }
+.spreadsheet-row:hover { background: #fbfdfb; }
+.spreadsheet-row-incomplete { background: #fffdf7; }
+.spreadsheet-description-cell { min-width: 0; display: grid; gap: 3px; }
+.spreadsheet-input { min-width: 0; width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--ink); font-size: 11px; outline: none; }
+.spreadsheet-input:focus { border-color: #b9dfcc; background: #fff; box-shadow: 0 0 0 2px rgba(141, 231, 194, .16); }
+.spreadsheet-description-cell .spreadsheet-input:first-child { font-weight: 800; }
+.spreadsheet-input::placeholder { color: #aab6b5; }
+.spreadsheet-note { font-size: 10px; font-weight: 500 !important; color: #859599; }
+.spreadsheet-static { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6d8187; font-size: 11px; padding: 7px 8px; }
+.spreadsheet-money { display: flex; align-items: center; gap: 2px; color: #91a0a0; }
+.spreadsheet-money .spreadsheet-input { padding-left: 2px; }
+.spreadsheet-amount-button { border: 0; padding: 7px 8px; border-radius: 7px; background: transparent; color: var(--ink); text-align: left; font-weight: 800; font-size: 11px; cursor: pointer; }
+.spreadsheet-amount-button:hover { background: var(--mint-soft); color: #31936e; }
+.spreadsheet-status { width: fit-content; border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.status-complete { background: var(--mint-soft); color: #328c6d; }
+.status-incomplete { background: #fff3d8; color: #a2762f; }
+.spreadsheet-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.spreadsheet-note-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; color: #849497; font-size: 10px; }
+.bulk-note-callout { display: flex; align-items: flex-start; gap: 10px; margin: -3px 0 18px; padding: 12px 14px; border: 1px solid #f0e3bd; border-radius: 10px; background: #fffaf0; color: #886d2e; font-size: 11px; line-height: 1.45; }
+.bulk-note-callout svg { flex: 0 0 auto; color: #d5a842; margin-top: 1px; }
+.bulk-note-callout strong { color: #735a20; }
+.spreadsheet-add-row { margin-top: 14px; }
+.spreadsheet-footnote { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; color: #91a0a0; font-size: 10px; }
+.spreadsheet-footnote svg { color: #4eaa83; flex: 0 0 auto; }
+.button-xs { min-height: 28px !important; padding: 4px 8px !important; font-size: 10px !important; }
+.expense-notes-field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.expense-notes-field textarea { width: 100%; resize: vertical; min-height: 65px; border: 1px solid var(--line); border-radius: 9px; padding: 10px; color: var(--ink); background: #fbfcfa; outline: none; font-size: 13px; }
+.expense-notes-field textarea:focus { border-color: #a9ddc4; box-shadow: 0 0 0 3px rgba(141, 231, 194, .18); background: #fff; }
+@media (max-width: 700px) {
+  .spreadsheet-toolbar { flex-direction: column; gap: 15px; }
+  .spreadsheet-toolbar > .flex { width: 100%; }
+  .spreadsheet-toolbar .button { flex: 1; }
+  .spreadsheet-scroll { margin: 0 -16px; padding: 0 16px; }
+}
