@@ -31,7 +31,9 @@ export function paymentHistory(workspace: Workspace): PaymentRecord[] {
         date: item.date,
         status: "confirmed" as const,
         legacy: true,
-        note: item.note,
+        note: item.title
+          ? `${item.title}${item.note ? ` · ${item.note}` : ""}`
+          : item.note,
         allocations: [
           { groupId: item.groupId, cents: Math.round(item.amount * 100) },
         ],

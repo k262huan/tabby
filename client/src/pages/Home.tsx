@@ -100,6 +100,7 @@ type ExpenseDraft = {
 
 type SettlementDraft = {
   groupId: string;
+  title: string;
   fromId: string;
   toId: string;
   amount: string;
@@ -133,6 +134,29 @@ const navItems: {
 
 function todayValue() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function titleWords(value: string) {
+  return value
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter(word => word.length > 2);
+}
+
+function titlesAreSimilar(left: string, right: string) {
+  const a = left.trim().toLocaleLowerCase();
+  const b = right.trim().toLocaleLowerCase();
+  if (!a || !b) return false;
+  if (a.includes(b) || b.includes(a)) return true;
+  const leftWords = new Set(titleWords(a));
+  const rightWords = new Set(titleWords(b));
+  const overlap = [...leftWords].filter(word => rightWords.has(word)).length;
+  return overlap > 0 && overlap >= Math.min(leftWords.size, rightWords.size) / 2;
+}
+
+function settlementTitle(settlement: Settlement) {
+  return settlement.title?.trim() || settlement.note.trim();
 }
 
 function viewFromPath(path: string): ViewKey {
@@ -549,18 +573,6 @@ export default function Home() {
     }));
   }
 
-  function savePlaceholders(rows: ExpensePlaceholder[]) {
-    const meaningful = rows.filter(
-      row => row.notes.trim() || row.description.trim() || row.amount || row.date || row.payerId
-    );
-    if (!meaningful.length) return notify("Add a note or detail before saving.");
-    setWorkspace(current => ({
-      ...current,
-      expensePlaceholders: [...meaningful, ...(current.expensePlaceholders ?? [])],
-    }));
-    notify(`${meaningful.length} expense note${meaningful.length === 1 ? "" : "s"} saved for later.`);
-  }
-
   function openNewSettlement(
     groupId = selectedGroup?.id ?? workspace.groups[0]?.id
   ) {
@@ -571,6 +583,7 @@ export default function Home() {
       group.memberIds[0];
     setSettlementDraft({
       groupId: group.id,
+      title: "",
       fromId: CURRENT_MEMBER_ID,
       toId: firstOther,
       amount: "",
@@ -592,6 +605,7 @@ export default function Home() {
       return setFormError("Sender and recipient need to be different people.");
     const settlement: Settlement = {
       ...settlementDraft,
+      title: settlementDraft.title.trim() || undefined,
       id: newId("settlement"),
       amount: Math.round(amount * 100) / 100,
     };
@@ -833,6 +847,17 @@ export default function Home() {
               openNewSettlement={openNewSettlement}
               openEditExpense={openEditExpense}
               copyInvite={copyInvite}
+              openPlaceholder={openPlaceholder}
+              updateExpense={updateExpense}
+              deleteExpense={deleteExpense}
+              deletePlaceholder={deletePlaceholder}
+              updatePlaceholder={updatePlaceholder}
+              addPlaceholder={row =>
+                setWorkspace(current => ({
+                  ...current,
+                  expensePlaceholders: [row, ...(current.expensePlaceholders ?? [])],
+                }))
+              }
             />
           )}
           {activeView === "groups" && (
@@ -887,7 +912,12 @@ export default function Home() {
               deleteExpense={deleteExpense}
               deletePlaceholder={deletePlaceholder}
               updatePlaceholder={updatePlaceholder}
-              savePlaceholders={savePlaceholders}
+              addPlaceholder={row =>
+                setWorkspace(current => ({
+                  ...current,
+                  expensePlaceholders: [row, ...(current.expensePlaceholders ?? [])],
+                }))
+              }
             />
           )}
           {activeView === "settlements" && (
@@ -1082,6 +1112,12 @@ function DashboardView({
   openNewSettlement,
   openEditExpense,
   copyInvite,
+  openPlaceholder,
+  updateExpense,
+  deleteExpense,
+  deletePlaceholder,
+  updatePlaceholder,
+  addPlaceholder,
 }: {
   workspace: Workspace;
   selectedGroup?: Group;
@@ -1095,6 +1131,12 @@ function DashboardView({
   openNewSettlement: (groupId?: string) => void;
   openEditExpense: (expense: Expense) => void;
   copyInvite: (groupId: string) => void;
+  openPlaceholder: (placeholder: ExpensePlaceholder) => void;
+  updateExpense: (expenseId: string, patch: Partial<Expense>) => void;
+  deleteExpense: (expenseId: string) => void;
+  deletePlaceholder: (placeholderId: string) => void;
+  updatePlaceholder: (placeholderId: string, patch: Partial<ExpensePlaceholder>) => void;
+  addPlaceholder: (row: ExpensePlaceholder) => void;
 }) {
   const groupExpenses = selectedGroup
     ? recentExpenses.filter(expense => expense.groupId === selectedGroup.id)
@@ -1129,18 +1171,18 @@ function DashboardView({
             <ArrowLeft size={17} /> Log repayment
           </button>
           <button
+            className="button button-dark"
+            onClick={() => openNewExpense()}
+          >
+            <Plus size={17} /> Add expense
+          </button>
+          <button
             className="button button-outline"
             onClick={() => {
               if (selectedGroup) copyInvite(selectedGroup.id);
             }}
           >
             <Link2 size={16} /> Invite someone
-          </button>
-          <button
-            className="button button-dark"
-            onClick={() => openNewExpense()}
-          >
-            <Plus size={17} /> Add expense
           </button>
         </div>
       </section>
@@ -1167,6 +1209,18 @@ function DashboardView({
           icon={<CircleDollarSign size={18} />}
         />
       </section>
+      <ExpenseSpreadsheet
+        workspace={workspace}
+        expenses={workspace.expenses}
+        placeholders={workspace.expensePlaceholders ?? []}
+        openEditExpense={openEditExpense}
+        openPlaceholder={openPlaceholder}
+        updateExpense={updateExpense}
+        deleteExpense={deleteExpense}
+        deletePlaceholder={deletePlaceholder}
+        updatePlaceholder={updatePlaceholder}
+        addPlaceholder={addPlaceholder}
+      />
       <section className="dashboard-grid">
         <div className="panel trip-panel">
           <div className="panel-heading">
@@ -1639,17 +1693,17 @@ function GroupDetailView({
           >
             <ArrowLeft size={17} /> Log repayment
           </button>
-          <button className="button button-outline" onClick={openSettings}>
-            <Settings2 size={16} /> Group settings
-          </button>
-          <button className="button button-outline" onClick={openInvite}>
-            <Link2 size={16} /> Invite
-          </button>
           <button
             className="button button-dark"
             onClick={() => openNewExpense(group.id)}
           >
             <Plus size={17} /> Add expense
+          </button>
+          <button className="button button-outline" onClick={openSettings}>
+            <Settings2 size={16} /> Group settings
+          </button>
+          <button className="button button-outline" onClick={openInvite}>
+            <Link2 size={16} /> Invite
           </button>
         </div>
       </section>
@@ -1849,7 +1903,7 @@ function ExpenseSpreadsheet({
   deleteExpense,
   deletePlaceholder,
   updatePlaceholder,
-  savePlaceholders,
+  addPlaceholder,
 }: {
   workspace: Workspace;
   expenses: Expense[];
@@ -1860,34 +1914,16 @@ function ExpenseSpreadsheet({
   deleteExpense: (expenseId: string) => void;
   deletePlaceholder: (placeholderId: string) => void;
   updatePlaceholder: (placeholderId: string, patch: Partial<ExpensePlaceholder>) => void;
-  savePlaceholders: (rows: ExpensePlaceholder[]) => void;
+  addPlaceholder: (row: ExpensePlaceholder) => void;
 }) {
-  const [bulkMode, setBulkMode] = useState(false);
-  const [bulkRows, setBulkRows] = useState<ExpensePlaceholder[]>([]);
-  const defaultGroupId = workspace.groups[0]?.id ?? "";
   const blankRow = (): ExpensePlaceholder => ({
     id: newId("placeholder"),
-    groupId: defaultGroupId,
+    groupId: workspace.groups[0]?.id ?? "",
     description: "",
     notes: "",
     date: "",
     payerId: "",
   });
-  const rows = bulkMode ? bulkRows : placeholders;
-  function startBulk() {
-    setBulkRows([blankRow(), blankRow(), blankRow(), blankRow(), blankRow()]);
-    setBulkMode(true);
-  }
-  function updateBulk(id: string, patch: Partial<ExpensePlaceholder>) {
-    setBulkRows(current =>
-      current.map(row => (row.id === id ? { ...row, ...patch } : row))
-    );
-  }
-  function saveBulk() {
-    savePlaceholders(bulkRows);
-    setBulkMode(false);
-    setBulkRows([]);
-  }
   function inputCell(
     value: string,
     onChange: (value: string) => void,
@@ -1904,40 +1940,24 @@ function ExpenseSpreadsheet({
     );
   }
   return (
-    <section className="panel history-panel spreadsheet-panel">
+    <section className="panel history-panel spreadsheet-panel workspace-spreadsheet">
       <div className="panel-heading spreadsheet-toolbar">
         <div>
           <p className="eyebrow">Shared expenses</p>
           <h2>{expenses.length + placeholders.length} rows to keep tabs on</h2>
           <p className="lede">
-            Edit cells directly, or capture a note now and fill in the math later.
+            Fill in a row as you remember it. Notes can stand alone until someone adds the details.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {bulkMode ? (
-            <>
-              <button className="button button-outline" onClick={() => setBulkMode(false)}>
-                Cancel
-              </button>
-              <button className="button button-dark" onClick={saveBulk}>
-                Save bulk rows <Check size={15} />
-              </button>
-            </>
-          ) : (
-            <button className="button button-dark" onClick={startBulk}>
-              <Clipboard size={15} /> Bulk add
-            </button>
-          )}
-        </div>
+        <button
+          className="icon-button spreadsheet-plus-button"
+          onClick={() => addPlaceholder(blankRow())}
+          title="Add expense row"
+          aria-label="Add expense row"
+        >
+          <Plus size={19} />
+        </button>
       </div>
-      {bulkMode && (
-        <div className="bulk-note-callout" role="note">
-          <Sparkles size={16} />
-          <span>
-            <strong>Notes can stand alone.</strong> Write “taxi from airport” and leave the amount, date, and payer empty. Someone else can complete the row later.
-          </span>
-        </div>
-      )}
       <div className="spreadsheet-scroll">
         <div className="spreadsheet-table">
           <div className="spreadsheet-header">
@@ -1949,28 +1969,8 @@ function ExpenseSpreadsheet({
             <span>STATUS</span>
             <span />
           </div>
-          {bulkMode && bulkRows.map(row => (
-            <div className="spreadsheet-row spreadsheet-row-incomplete" key={row.id}>
-              <div className="spreadsheet-description-cell">
-                {inputCell(row.description, value => updateBulk(row.id, { description: value }), "What was it?")}
-                {inputCell(row.notes, value => updateBulk(row.id, { notes: value }), "Note for later", "spreadsheet-note")}
-              </div>
-              <select className="spreadsheet-input" value={row.groupId} onChange={event => updateBulk(row.id, { groupId: event.target.value })}>
-                {workspace.groups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
-              <input className="spreadsheet-input" type="date" value={row.date} onChange={event => updateBulk(row.id, { date: event.target.value })} />
-              <select className="spreadsheet-input" value={row.payerId} onChange={event => updateBulk(row.id, { payerId: event.target.value })}>
-                <option value="">Unassigned</option>
-                {workspace.members.map(item => <option key={item.id} value={item.id}>{item.id === CURRENT_MEMBER_ID ? "You" : item.name}</option>)}
-              </select>
-              <div className="spreadsheet-money"><span>$</span><input className="spreadsheet-input" type="number" min="0" step="0.01" value={row.amount ?? ""} onChange={event => updateBulk(row.id, { amount: event.target.value ? Number(event.target.value) : undefined })} placeholder="—" /></div>
-              <span className="spreadsheet-status status-incomplete">Needs details</span>
-              <button className="icon-button" onClick={() => setBulkRows(current => current.filter(item => item.id !== row.id))} aria-label="Remove bulk row"><Trash2 size={15} /></button>
-            </div>
-          ))}
-          {!bulkMode && expenses.map(expense => {
-            const payer = memberById(workspace, expense.payerId);
-            return <div className="spreadsheet-row" key={expense.id}>
+          {expenses.map(expense => (
+            <div className="spreadsheet-row" key={expense.id}>
               <div className="spreadsheet-description-cell">
                 {inputCell(expense.description, value => updateExpense(expense.id, { description: value }), "What was it?")}
                 {inputCell(expense.notes ?? "", value => updateExpense(expense.id, { notes: value }), "Optional note", "spreadsheet-note")}
@@ -1983,27 +1983,31 @@ function ExpenseSpreadsheet({
               <button className="spreadsheet-amount-button" onClick={() => openEditExpense(expense)}>{money(expense.amount)}</button>
               <span className="spreadsheet-status status-complete">{expense.splitType === "equal" ? "Even" : expense.splitType === "custom" ? "Exact" : "Percent"}</span>
               <div className="spreadsheet-actions"><button className="icon-button" onClick={() => openEditExpense(expense)} aria-label={`Edit ${expense.description}`}><MoreHorizontal size={15} /></button><button className="icon-button" onClick={() => deleteExpense(expense.id)} aria-label={`Delete ${expense.description}`}><Trash2 size={15} /></button></div>
-            </div>;
-          })}
-          {!bulkMode && placeholders.map(placeholder => (
+            </div>
+          ))}
+          {placeholders.map(placeholder => (
             <div className="spreadsheet-row spreadsheet-row-incomplete" key={placeholder.id}>
               <div className="spreadsheet-description-cell">
                 {inputCell(placeholder.description, value => updatePlaceholder(placeholder.id, { description: value }), "What was it?")}
                 {inputCell(placeholder.notes, value => updatePlaceholder(placeholder.id, { notes: value }), "Note for later", "spreadsheet-note")}
               </div>
-              <span className="spreadsheet-static">{groupById(workspace, placeholder.groupId)?.name ?? "Choose group"}</span>
-              <span className="spreadsheet-static">{placeholder.date ? shortDate(placeholder.date) : "—"}</span>
-              <span className="spreadsheet-static">{placeholder.payerId ? memberById(workspace, placeholder.payerId).name : "Unassigned"}</span>
-              <span className="spreadsheet-static">{placeholder.amount ? money(placeholder.amount) : "—"}</span>
+              <select className="spreadsheet-input" value={placeholder.groupId} onChange={event => updatePlaceholder(placeholder.id, { groupId: event.target.value })}>
+                {workspace.groups.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+              <input className="spreadsheet-input" type="date" value={placeholder.date} onChange={event => updatePlaceholder(placeholder.id, { date: event.target.value })} />
+              <select className="spreadsheet-input" value={placeholder.payerId} onChange={event => updatePlaceholder(placeholder.id, { payerId: event.target.value })}>
+                <option value="">Unassigned</option>
+                {workspace.members.map(item => <option key={item.id} value={item.id}>{item.id === CURRENT_MEMBER_ID ? "You" : item.name}</option>)}
+              </select>
+              <div className="spreadsheet-money"><span>$</span><input className="spreadsheet-input" type="number" min="0" step="0.01" value={placeholder.amount ?? ""} onChange={event => updatePlaceholder(placeholder.id, { amount: event.target.value ? Number(event.target.value) : undefined })} placeholder="—" /></div>
               <span className="spreadsheet-status status-incomplete">Needs details</span>
               <div className="spreadsheet-actions"><button className="button button-soft button-xs" onClick={() => openPlaceholder(placeholder)}>Complete</button><button className="icon-button" onClick={() => deletePlaceholder(placeholder.id)} aria-label="Delete placeholder"><Trash2 size={15} /></button></div>
             </div>
           ))}
-          {!bulkMode && !expenses.length && !placeholders.length && <EmptyState title="No expenses match" body="Try changing your filters, or use Bulk add to capture a note for later." />}
+          {!expenses.length && !placeholders.length && <EmptyState title="No expenses yet" body="Use the plus button to add your first spreadsheet row." />}
         </div>
       </div>
-      {bulkMode && <button className="button button-outline spreadsheet-add-row" onClick={() => setBulkRows(current => [...current, blankRow()])}><Plus size={15} /> Add another row</button>}
-      {!bulkMode && <p className="spreadsheet-footnote"><Edit3 size={13} /> Description, notes, date, and payer save as you edit. Amounts and split details open the full editor so balances stay accurate.</p>}
+      <p className="spreadsheet-footnote"><Edit3 size={13} /> Amounts and split details open the full editor so balances stay accurate.</p>
     </section>
   );
 }
@@ -2020,7 +2024,7 @@ function HistoryView({
   deleteExpense,
   deletePlaceholder,
   updatePlaceholder,
-  savePlaceholders,
+  addPlaceholder,
 }: {
   workspace: Workspace;
   category: "all" | Category;
@@ -2033,7 +2037,7 @@ function HistoryView({
   deleteExpense: (expenseId: string) => void;
   deletePlaceholder: (placeholderId: string) => void;
   updatePlaceholder: (placeholderId: string, patch: Partial<ExpensePlaceholder>) => void;
-  savePlaceholders: (rows: ExpensePlaceholder[]) => void;
+  addPlaceholder: (row: ExpensePlaceholder) => void;
 }) {
   const [query, setQuery] = useState("");
   const [payer, setPayer] = useState("all");
@@ -2219,7 +2223,7 @@ function HistoryView({
         deleteExpense={deleteExpense}
         deletePlaceholder={deletePlaceholder}
         updatePlaceholder={updatePlaceholder}
-        savePlaceholders={savePlaceholders}
+        addPlaceholder={addPlaceholder}
       />
     </>
   );
@@ -2427,6 +2431,11 @@ function ExpenseModal({
 }) {
   const group = groupById(workspace, draft.groupId);
   const members = group?.memberIds.map(id => memberById(workspace, id)) ?? [];
+  const matchingRepayment = draft.description.trim()
+    ? workspace.settlements
+        .filter(item => item.groupId === draft.groupId)
+        .find(item => titlesAreSimilar(draft.description, settlementTitle(item)))
+    : undefined;
   const total = Number(draft.total) || 0;
   let preview: Record<string, number> = {};
   let splitError = "";
@@ -2542,6 +2551,15 @@ function ExpenseModal({
               onChange={event => update({ description: event.target.value })}
               placeholder="e.g. Dinner at Kinka"
             />
+            {matchingRepayment && (
+              <button
+                type="button"
+                className="title-match-suggestion"
+                onClick={() => update({ description: settlementTitle(matchingRepayment) })}
+              >
+                Suggested repayment match: <strong>{settlementTitle(matchingRepayment)}</strong>
+              </button>
+            )}
           </label>
           <label>
             Total amount
@@ -2864,6 +2882,19 @@ function SettlementModal({
 }) {
   const group = groupById(workspace, draft.groupId);
   const members = group?.memberIds.map(id => memberById(workspace, id)) ?? [];
+  const matchingExpense = draft.title.trim()
+    ? workspace.expenses
+        .filter(item => item.groupId === draft.groupId)
+        .filter(
+          expense =>
+            !workspace.settlements.some(
+              settlement =>
+                settlement.groupId === expense.groupId &&
+                titlesAreSimilar(expense.description, settlementTitle(settlement))
+            )
+        )
+        .find(item => titlesAreSimilar(draft.title, item.description))
+    : undefined;
   function update(next: Partial<SettlementDraft>) {
     setDraft(current => (current ? { ...current, ...next } : current));
   }
@@ -2883,6 +2914,24 @@ function SettlementModal({
       onClose={onClose}
     >
       <div className="form-stack">
+        <label>
+          What is this repayment for?
+          <input
+            autoFocus
+            value={draft.title}
+            onChange={event => update({ title: event.target.value })}
+            placeholder="e.g. Shinjuku hotel"
+          />
+          {matchingExpense && (
+            <button
+              type="button"
+              className="title-match-suggestion"
+              onClick={() => update({ title: matchingExpense.description })}
+            >
+              Suggested expense match: <strong>{matchingExpense.description}</strong>
+            </button>
+          )}
+        </label>
         <label>
           Group
           <select
@@ -2930,7 +2979,6 @@ function SettlementModal({
             <div className="amount-input">
               <span>$</span>
               <input
-                autoFocus
                 inputMode="decimal"
                 value={draft.amount}
                 onChange={event => update({ amount: event.target.value })}

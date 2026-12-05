@@ -85,6 +85,7 @@ export type Settlement = {
   batchId?: string;
   id: string;
   groupId: string;
+  title?: string;
   fromId: string;
   toId: string;
   amount: number;

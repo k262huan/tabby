@@ -2589,6 +2589,11 @@ select:focus-visible {
 .spreadsheet-add-row { margin-top: 14px; }
 .spreadsheet-footnote { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; color: #91a0a0; font-size: 10px; }
 .spreadsheet-footnote svg { color: #4eaa83; flex: 0 0 auto; }
+.spreadsheet-plus-button { width: 40px; height: 40px; border: 1px solid #b8dfcc; border-radius: 12px; background: var(--mint-soft); color: #328c6d; }
+.spreadsheet-plus-button:hover { background: #d8f5e7; transform: translateY(-1px); }
+.title-match-suggestion { display: block; width: 100%; margin-top: 7px; padding: 8px 10px; border: 1px solid #cfe8db; border-radius: 8px; background: #f1fbf5; color: #398369; text-align: left; font-size: 11px; line-height: 1.4; cursor: pointer; }
+.title-match-suggestion:hover { border-color: #8ed6b1; background: #e7f8ee; }
+.title-match-suggestion strong { color: #23684f; }
 .button-xs { min-height: 28px !important; padding: 4px 8px !important; font-size: 10px !important; }
 .expense-notes-field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .expense-notes-field textarea { width: 100%; resize: vertical; min-height: 65px; border: 1px solid var(--line); border-radius: 9px; padding: 10px; color: var(--ink); background: #fbfcfa; outline: none; font-size: 13px; }
