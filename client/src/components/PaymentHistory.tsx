@@ -22,7 +22,14 @@ export default function PaymentHistory({
   const [status, setStatus] = useState("all");
   const [direction, setDirection] = useState("all");
   const [group, setGroup] = useState("all");
-  const records = isDetail
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "amount-high" | "amount-low" | "title">("newest");
+  const name = (id: string) =>
+    id === CURRENT_MEMBER_ID
+      ? "You"
+      : (workspace.members.find(member => member.id === id)?.name ??
+        "Former member");
+  const filteredRecords = isDetail
     ? paymentHistory(workspace).filter(
         item => !item.legacy && item.id === params?.id
       )
@@ -31,11 +38,25 @@ export default function PaymentHistory({
         direction,
         group,
       });
-  const name = (id: string) =>
-    id === CURRENT_MEMBER_ID
-      ? "You"
-      : (workspace.members.find(member => member.id === id)?.name ??
-        "Former member");
+  const searchTerm = search.trim().toLocaleLowerCase();
+  const records = [...filteredRecords]
+    .filter(item =>
+      !searchTerm ||
+      `${item.note} ${name(item.fromId)} ${name(item.toId)} ${item.date}`
+        .toLocaleLowerCase()
+        .includes(searchTerm)
+    )
+    .sort((a, b) => {
+      if (sortBy === "title") return a.note.localeCompare(b.note);
+      if (sortBy === "amount-high" || sortBy === "amount-low") {
+        const left = a.allocations.reduce((sum, allocation) => sum + allocation.cents, 0);
+        const right = b.allocations.reduce((sum, allocation) => sum + allocation.cents, 0);
+        return sortBy === "amount-high" ? right - left : left - right;
+      }
+      return sortBy === "newest"
+        ? b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
+        : a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+    });
   return (
     <section className="panel payment-history-panel">
       <div className="payment-panel-heading">
@@ -58,6 +79,16 @@ export default function PaymentHistory({
       {!isDetail && (
         <>
           <div className="payment-filter-grid">
+            <label>
+              Search repayments
+              <input
+                className="w-full"
+                type="search"
+                value={search}
+                onChange={event => setSearch(event.target.value)}
+                placeholder="Search titles, people, dates…"
+              />
+            </label>
             <label>
               Status
               <select
@@ -100,6 +131,22 @@ export default function PaymentHistory({
                 ))}
               </select>
             </label>
+            <label>
+              Sort by
+              <select
+                className="w-full"
+                value={sortBy}
+                onChange={event =>
+                  setSortBy(event.target.value as typeof sortBy)
+                }
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="amount-high">Amount: high to low</option>
+                <option value="amount-low">Amount: low to high</option>
+                <option value="title">Title: A to Z</option>
+              </select>
+            </label>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <p aria-live="polite">
@@ -108,9 +155,11 @@ export default function PaymentHistory({
             <button
               className="button button-outline"
               onClick={() => {
+                setSearch("");
                 setStatus("all");
                 setDirection("all");
                 setGroup("all");
+                setSortBy("newest");
               }}
             >
               Clear filters

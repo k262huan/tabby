@@ -1916,6 +1916,8 @@ function ExpenseSpreadsheet({
   updatePlaceholder: (placeholderId: string, patch: Partial<ExpensePlaceholder>) => void;
   addPlaceholder: (row: ExpensePlaceholder) => void;
 }) {
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "amount-high" | "amount-low" | "name">("newest");
   const blankRow = (): ExpensePlaceholder => ({
     id: newId("placeholder"),
     groupId: workspace.groups[0]?.id ?? "",
@@ -1924,6 +1926,39 @@ function ExpenseSpreadsheet({
     date: "",
     payerId: "",
   });
+  const searchTerm = search.trim().toLocaleLowerCase();
+  const matchesSearch = (value: string) =>
+    !searchTerm || value.toLocaleLowerCase().includes(searchTerm);
+  const sortedExpenses = expenses
+    .filter(expense =>
+      matchesSearch(
+        `${expense.description} ${expense.notes ?? ""} ${groupById(workspace, expense.groupId)?.name ?? ""} ${memberById(workspace, expense.payerId).name}`
+      )
+    )
+    .sort((a, b) => {
+      if (sortBy === "name") return a.description.localeCompare(b.description);
+      if (sortBy === "amount-high") return b.amount - a.amount;
+      if (sortBy === "amount-low") return a.amount - b.amount;
+      return sortBy === "newest"
+        ? b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
+        : a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+    });
+  const sortedPlaceholders = placeholders
+    .filter(placeholder =>
+      matchesSearch(
+        `${placeholder.description} ${placeholder.notes} ${groupById(workspace, placeholder.groupId)?.name ?? ""} ${placeholder.payerId ? memberById(workspace, placeholder.payerId).name : ""}`
+      )
+    )
+    .sort((a, b) => {
+      if (sortBy === "name") return a.description.localeCompare(b.description);
+      if (sortBy === "amount-high") return (b.amount ?? 0) - (a.amount ?? 0);
+      if (sortBy === "amount-low") return (a.amount ?? 0) - (b.amount ?? 0);
+      const leftDate = a.date || (sortBy === "newest" ? "9999-12-31" : "0000-01-01");
+      const rightDate = b.date || (sortBy === "newest" ? "9999-12-31" : "0000-01-01");
+      return sortBy === "newest"
+        ? rightDate.localeCompare(leftDate) || b.id.localeCompare(a.id)
+        : leftDate.localeCompare(rightDate) || a.id.localeCompare(b.id);
+    });
   function inputCell(
     value: string,
     onChange: (value: string) => void,
@@ -1949,14 +1984,33 @@ function ExpenseSpreadsheet({
             Fill in a row as you remember it. Notes can stand alone until someone adds the details.
           </p>
         </div>
-        <button
-          className="icon-button spreadsheet-plus-button"
-          onClick={() => addPlaceholder(blankRow())}
-          title="Add expense row"
-          aria-label="Add expense row"
-        >
-          <Plus size={19} />
-        </button>
+        <div className="spreadsheet-toolbar-actions">
+          <button
+            className="icon-button spreadsheet-plus-button"
+            onClick={() => addPlaceholder(blankRow())}
+            title="Add expense row"
+            aria-label="Add expense row"
+          >
+            <Plus size={19} />
+          </button>
+        </div>
+      </div>
+      <div className="spreadsheet-controls">
+        <label>
+          Search expenses
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search names, notes, groups…" />
+        </label>
+        <label>
+          Sort by
+          <select value={sortBy} onChange={event => setSortBy(event.target.value as typeof sortBy)}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="amount-high">Amount: high to low</option>
+            <option value="amount-low">Amount: low to high</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </label>
+        <span className="spreadsheet-result-count">{sortedExpenses.length + sortedPlaceholders.length} matching rows</span>
       </div>
       <div className="spreadsheet-scroll">
         <div className="spreadsheet-table">
@@ -1969,7 +2023,7 @@ function ExpenseSpreadsheet({
             <span>STATUS</span>
             <span />
           </div>
-          {expenses.map(expense => (
+          {sortedExpenses.map(expense => (
             <div className="spreadsheet-row" key={expense.id}>
               <div className="spreadsheet-description-cell">
                 {inputCell(expense.description, value => updateExpense(expense.id, { description: value }), "What was it?")}
@@ -1985,7 +2039,7 @@ function ExpenseSpreadsheet({
               <div className="spreadsheet-actions"><button className="icon-button" onClick={() => openEditExpense(expense)} aria-label={`Edit ${expense.description}`}><MoreHorizontal size={15} /></button><button className="icon-button" onClick={() => deleteExpense(expense.id)} aria-label={`Delete ${expense.description}`}><Trash2 size={15} /></button></div>
             </div>
           ))}
-          {placeholders.map(placeholder => (
+          {sortedPlaceholders.map(placeholder => (
             <div className="spreadsheet-row spreadsheet-row-incomplete" key={placeholder.id}>
               <div className="spreadsheet-description-cell">
                 {inputCell(placeholder.description, value => updatePlaceholder(placeholder.id, { description: value }), "What was it?")}
@@ -2004,7 +2058,16 @@ function ExpenseSpreadsheet({
               <div className="spreadsheet-actions"><button className="button button-soft button-xs" onClick={() => openPlaceholder(placeholder)}>Complete</button><button className="icon-button" onClick={() => deletePlaceholder(placeholder.id)} aria-label="Delete placeholder"><Trash2 size={15} /></button></div>
             </div>
           ))}
-          {!expenses.length && !placeholders.length && <EmptyState title="No expenses yet" body="Use the plus button to add your first spreadsheet row." />}
+          {!sortedExpenses.length && !sortedPlaceholders.length ? (
+            <EmptyState
+              title={search ? "No matching rows" : "No expenses yet"}
+              body={
+                search
+                  ? "Try a different search."
+                  : "Use the plus button to add your first spreadsheet row."
+              }
+            />
+          ) : null}
         </div>
       </div>
       <p className="spreadsheet-footnote"><Edit3 size={13} /> Amounts and split details open the full editor so balances stay accurate.</p>
